@@ -64,6 +64,15 @@ dialog::backdrop{background:rgba(20,10,5,.5)}
 .timer{font-size:64px;font-weight:800;text-align:center;line-height:1;font-variant-numeric:tabular-nums;margin:10px 0}
 .tap{width:100%;min-height:120px;font-size:28px;background:var(--acc);color:#fff;font-weight:800;border-radius:24px}
 .tap:disabled{opacity:.4}
+.tap.good{background:var(--ok)}.tap.ok2{background:#c98a00}.tap.bad{background:#8a1c1c}
+.rt-dev{position:relative;height:44px;margin:10px 0;background:var(--card);border-radius:12px;overflow:hidden}
+.rt-zone{position:absolute;top:0;bottom:0;left:40%;width:20%;background:light-dark(#dff3e8,#173b29)}
+.rt-mid{position:absolute;top:0;bottom:0;left:50%;border-left:2px solid var(--ok)}
+.rt-lbl{position:absolute;top:2px;font-size:11px;color:var(--mute)}.rt-lbl.l{left:8px}.rt-lbl.r{right:8px}
+#rt-dots i{position:absolute;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--acc);opacity:.75}
+.rt-beats{display:flex;gap:6px;justify-content:center;align-items:center;min-height:28px;margin:8px 0;font-size:14px;color:var(--mute)}
+.rt-beats span{width:20px;height:20px;border-radius:50%;background:var(--line)}
+.rt-beats span.on{background:var(--acc)}.rt-beats span.pat{outline:2px solid var(--acc);outline-offset:2px}
 .pair{display:grid;grid-template-columns:minmax(0,1fr) 30px minmax(0,1fr);align-items:center;gap:8px;text-align:center}
 .stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center;margin:12px 0}
 .stat b{display:block;font-size:26px}
@@ -112,6 +121,7 @@ input[type=range]{width:100%;accent-color:var(--acc);min-height:44px}
 .seg.past{opacity:.45}
 .lbl-sec{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:18px 0 6px;font-weight:600}
 .chorus{border-left:3px solid var(--acc);padding-left:10px}
+.tabblk{font:14px/1.3 ui-monospace,Menlo,monospace;background:var(--card);border-radius:10px;padding:8px 10px;margin:0 0 12px;overflow-x:auto;white-space:pre;scroll-margin-top:40vh}
 .sv-ctl{position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom));z-index:4;background:var(--bg);border-top:1px solid var(--line);padding:8px max(12px,env(safe-area-inset-left))}
 .sv-ctl .in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:64px minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center}
 .stepper{display:grid;grid-template-columns:40px minmax(0,1fr) 40px;align-items:center;text-align:center;background:var(--card);border-radius:12px}
@@ -215,6 +225,29 @@ input[type=range]{width:100%;accent-color:var(--acc);min-height:44px}
 <!-- ÜBEN -->
 <section id="v-practice" hidden>
 <h1>Üben</h1>
+<h2 id="rt-h">Rhythmusgefühl</h2>
+<p class="mute">Tippe mit dem Daumen auf die große Fläche. Die App misst jede Abweichung in Millisekunden.</p>
+<div class="row">
+<select id="rt-mode" aria-label="Übung">
+<option value="beat">Auf jeden Schlag</option>
+<option value="off">Nur auf die Offbeats („und“)</option>
+<option value="silent">Stille Takte: Klick setzt aus</option>
+<option value="echo">Rhythmus nachtippen</option>
+</select>
+<div class="stepper" style="flex:1 1 150px"><button id="rt-slow" aria-label="Langsamer">−</button><span>Tempo<b id="rt-bpm">80</b></span><button id="rt-fast" aria-label="Schneller">+</button></div>
+</div>
+<p class="mute" id="rt-desc"></p>
+<div class="rt-beats" id="rt-vis"></div>
+<button class="tap" id="rt-tap">Start</button>
+<div class="rt-dev" aria-hidden="true"><span class="rt-zone"></span><span class="rt-mid"></span><span class="rt-lbl l">früh</span><span class="rt-lbl r">spät</span><div id="rt-dots"></div></div>
+<div class="stat" id="rt-stat">
+<div><b id="rt-hit">–</b><span>Treffer</span></div>
+<div><b id="rt-avg">–</b><span>Ø früh/spät</span></div>
+<div><b id="rt-sd">–</b><span>Gleichmäßigkeit</span></div>
+</div>
+<p id="rt-res"></p>
+<div id="rt-cal"></div>
+
 <h2>Akkordwechsel in einer Minute</h2>
 <p class="mute">Wechsle so oft du kannst zwischen zwei Akkorden und tippe bei jedem Wechsel. Wer täglich eine Minute übt, wird schnell sauberer.</p>
 <div class="pair">
@@ -382,6 +415,7 @@ const LESSONS=[
  {t:'Powerchord-Riffs',c:[],rf:['pcriff'],prog:8,x:'Riffs wechseln zwischen gedämpften Achteln und offenen Akkorden. Die Hand rutscht zwischen den Lagen, ohne die Form zu verlieren. Zum Mitspielen gibt es die Folge „Rock in A“.',task:'Das Riff viermal ohne Fehler hintereinander, dann „Rock in A“ mit Palm Mute auf jeder Achtel.'},
  {t:'Triolen-Licks',c:[],rf:['triplet'],x:'Schnell klingen heißt oft: ein kurzes Muster wiederholen. Der Triolen-Lick spielt drei Töne pro Schlag und endet mit einem Bending. Erst bei 50 bpm sauber, dann jede Woche fünf bpm schneller.',task:'Viermal das Muster plus Bending bei 75 bpm im Takt.'},
  {t:'Doublestops und Vibrato',c:[],rf:['dstop'],x:'Zwei Saiten gleichzeitig klingen dicker als ein Ton. Vibrato macht aus einem gehaltenen Ton einen gesungenen: Der Finger zieht die Saite gleichmäßig minimal hoch und lässt sie zurück, der Impuls kommt aus dem Handgelenk.',task:'Den letzten Ton zwei Takte lang mit gleichmäßigem Vibrato halten.'},
+ {t:'Rhythmusgefühl trainieren',c:[],rt:true,x:'Rhythmus ist wichtiger als jeder Griff: Ein falscher Ton im Takt klingt besser als ein richtiger daneben. Der Trainer unter Üben misst, wie genau du tippst. Fang mit „Auf jeden Schlag“ bei 70 bpm an. Wenn du sicher triffst, kommen Offbeats, dann die stillen Takte, in denen nur deine innere Uhr läuft.',task:'In „Stille Takte“ bei 80 bpm mindestens 80 % Treffer.'},
  {t:'Oktaven',c:[],rf:['octave'],x:'Oktaven verdoppeln eine Melodie und klingen nach Rock-Hymne. Die Saite zwischen den beiden Tönen dämpft der Zeigefinger, darum darfst du kräftig über alle drei schlagen.',task:'Die Oktaven-Melodie ohne Nebengeräusche der mittleren Saite.'}
 ];
 
@@ -472,7 +506,7 @@ function renderLessons(){
   $('lessons').innerHTML=LESSONS.map((l,i)=>`<details class="${done.has(i)?'done':''}" ${i===firstOpen()?'open':''}><summary><span class="num">${done.has(i)?'✓':i+1}</span><b>${l.t}</b><span class="mute">${l.c.join(' ')}</span></summary><div class="body">
     <p>${l.x}</p>${l.c.length?`<div class="diagrams">${l.c.map(card).join('')}</div>`:''}${(l.sc||[]).length||(l.rf||[]).length?`<div class="diagrams">${(l.sc||[]).map(scaleCard).join('')}${(l.rf||[]).map(riffCard).join('')}</div>`:''}
     <p><b>Ziel:</b> ${l.task}</p>
-    <div class="row">${l.pair?`<button class="btn2" data-pair="${l.pair.join(',')}">Im Trainer üben</button>`:''}${l.prog!=null?`<button class="btn2" data-prog="${l.prog}">${l.prog===7?'Blues-Begleitung starten':'Folge üben'}</button>`:''}${l.tool?`<button class="btn2" data-tool="${l.tool}">Zu den Werkzeugen</button>`:''}
+    <div class="row">${l.pair?`<button class="btn2" data-pair="${l.pair.join(',')}">Im Trainer üben</button>`:''}${l.prog!=null?`<button class="btn2" data-prog="${l.prog}">${l.prog===7?'Blues-Begleitung starten':'Folge üben'}</button>`:''}${l.rt?`<button class="btn2" data-rt="1">Rhythmus-Trainer öffnen</button>`:''}${l.tool?`<button class="btn2" data-tool="${l.tool}">Zu den Werkzeugen</button>`:''}
     <button class="${done.has(i)?'btn2':'btn'}" data-done="${i}">${done.has(i)?'Noch mal offen':'Geschafft'}</button></div></div></details>`).join('');
   const n=done.size;$('lp-bar').style.width=n/LESSONS.length*100+'%';
   $('lp-sum').textContent=n===LESSONS.length?'Alle Schritte geschafft. Weiter mit Songs und eigenen Licks.':n?`${n} von ${LESSONS.length} Schritten geschafft. Weiter mit Schritt ${firstOpen()+1}.`:`${LESSONS.length} Schritte von den ersten Griffen bis zum Solo über einen Blues.`;
@@ -482,6 +516,7 @@ $('lessons').onclick=e=>{
   const d=e.target.closest('[data-done]');if(d){const i=+d.dataset.done;done.has(i)?done.delete(i):done.add(i);LS.set('done',[...done]);renderLessons();return}
   const p=e.target.closest('[data-pair]');if(p){const[a,b]=p.dataset.pair.split(',');$('ca').value=a;$('cb').value=b;pairChanged();show('practice');return}
   const g=e.target.closest('[data-prog]');if(g){$('pg').value=g.dataset.prog;progChanged();show('practice');setTimeout(()=>$('pg').scrollIntoView({block:'center'}),50);return}
+  if(e.target.closest('[data-rt]')){show('practice');setTimeout(()=>$('rt-h').scrollIntoView({block:'start'}),50);return}
   const t=e.target.closest('[data-tool]');if(t)show(t.dataset.tool);
 };
 
@@ -614,6 +649,93 @@ function loop(){
   }
   raf=requestAnimationFrame(loop);
 }
+
+/* RHYTHM TRAINER
+   All clicks of a run are scheduled on the audio clock at the start, and every tap is compared
+   with the nearest expected time on that same clock, minus the device's output latency and the
+   offset the user calibrated. A tap counts as a hit within ±60 ms, as exact within ±25 ms. */
+const RT_DESC={
+  beat:'Vier Takte Klick, tippe auf jeden Schlag mit. Ziel: gleichmäßig, nicht hektisch.',
+  off:'Der Klick kommt auf 1, 2, 3, 4. Du tippst genau dazwischen, auf das „und“. Das ist der Schlüssel für Groove und Aufschläge.',
+  silent:'Zwei Takte mit Klick, zwei Takte Stille, zweimal. In der Stille tippst du weiter, als liefe der Klick. Hier zeigt sich deine innere Uhr.',
+  echo:'Die App spielt einen Takt Rhythmus vor, im nächsten Takt tippst du ihn nach. Vier Runden, jede etwas schwerer.'
+};
+/* echo patterns on an eighth-note grid of one 4/4 bar, easiest first */
+const RT_PATTERNS=[[0,2,4,6],[0,2,4,5,6],[0,1,2,4,6],[0,2,3,4,6],[0,3,4,6],[0,1,3,4,6],[1,3,5,7],[0,3,6],[0,2,3,5,6],[0,1,3,5,6,7]];
+let rt={mode:'beat',bpm:LS.get('rtbpm',80),run:null},rtOffset=LS.get('rtoffset',0),rtBest=LS.get('rtbest',{});
+const rtLatency=()=>(ac?.outputLatency||0)+(ac?.baseLatency||0)+rtOffset;
+function rtSetBpm(v){rt.bpm=Math.max(40,Math.min(180,v));$('rt-bpm').textContent=rt.bpm;LS.set('rtbpm',rt.bpm)}
+rtSetBpm(rt.bpm);$('rt-desc').textContent=RT_DESC.beat;
+$('rt-mode').onchange=e=>{rt.mode=e.target.value;$('rt-desc').textContent=RT_DESC[rt.mode];rtStop()};
+$('rt-slow').onclick=()=>{rtStop();rtSetBpm(rt.bpm-5)};$('rt-fast').onclick=()=>{rtStop();rtSetBpm(rt.bpm+5)};
+
+function rtPlan(mode,spb){
+  const bars=[],exp=[],clicks=[],cue=[];
+  const count=[0,1,2,3].map(b=>({t:b*spb,acc:b===0}));
+  let t0=4*spb;
+  if(mode==='echo'){
+    const pick=[0,2,4,6].map(i=>RT_PATTERNS[Math.min(RT_PATTERNS.length-1,i+Math.floor(Math.random()*2))]);
+    pick.forEach((pat,r)=>{const a=t0+r*8*spb,b=a+4*spb;
+      for(let k=0;k<8;k++)clicks.push({t:a+k*spb,acc:k%4===0,soft:true});
+      pat.forEach(e=>{cue.push({t:a+e*spb/2});exp.push({t:b+e*spb/2,silent:false})});
+      bars.push({start:a,kind:'listen',pat},{start:b,kind:'tap',pat});});
+    return {count,clicks,cue,exp,bars,end:t0+32*spb};
+  }
+  for(let bar=0;bar<8;bar++){
+    const silent=mode==='silent'&&(bar%4>=2);bars.push({start:t0+bar*4*spb,kind:silent?'silent':'click'});
+    for(let k=0;k<4;k++){const t=t0+(bar*4+k)*spb;
+      if(!silent)clicks.push({t,acc:k===0});
+      exp.push({t:mode==='off'?t+spb/2:t,silent});}
+  }
+  return {count,clicks,cue,exp,bars,end:t0+32*spb};
+}
+/* the audio clock only advances once the context runs, so the plan is anchored after resume */
+async function rtStart(){
+  const a=ctx();if(a.state!=='running')await a.resume();
+  await new Promise(r=>setTimeout(r,60));
+  const spb=60/rt.bpm,base=a.currentTime+.2,plan=rtPlan(rt.mode,spb);
+  [...plan.count,...plan.clicks].forEach(c=>click(base+c.t,c.acc));
+  plan.cue.forEach(c=>wood(base+c.t));
+  rt.run={base,spb,plan,taps:[],extra:0,timer:0};
+  $('rt-dots').innerHTML='';$('rt-res').textContent='';$('rt-cal').innerHTML='';['rt-hit','rt-avg','rt-sd'].forEach(i=>$(i).textContent='–');
+  $('rt-tap').textContent='Tipp!';rtFrame();
+}
+function rtStop(){if(!rt.run)return;cancelAnimationFrame(rt.run.timer);rt.run=null;$('rt-tap').textContent='Start';$('rt-tap').className='tap';$('rt-vis').innerHTML=''}
+/* a woodblock-like knock for the pattern the learner should copy */
+function wood(t){const a=ctx(),o=a.createOscillator(),g=a.createGain();o.type='triangle';o.frequency.value=620;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.6,t+.003);g.gain.exponentialRampToValueAtTime(.0001,t+.09);o.connect(g).connect(a.destination);o.start(t);o.stop(t+.1)}
+function rtFrame(){
+  const r=rt.run;if(!r)return;const now=ac.currentTime-r.base,spb=r.spb;
+  if(now>r.plan.end+spb*.5){rtFinish();return}
+  if(now<4*spb)$('rt-vis').innerHTML=`Einzählen: ${Math.floor(now/spb)+1}`;
+  else{const bar=r.plan.bars.filter(b=>b.start<=now).at(-1),beat=Math.floor((now-bar.start)/spb)%4;
+    $('rt-vis').innerHTML=bar.kind==='silent'?'Stille – zähl innerlich weiter':bar.kind==='listen'?'Zuhören … '+[0,1,2,3].map(k=>`<span class="${k===beat?'on':''}"></span>`).join(''):bar.kind==='tap'?'Jetzt du! '+[0,1,2,3].map(k=>`<span class="${k===beat?'on':''}"></span>`).join(''):[0,1,2,3].map(k=>`<span class="${k===beat?'on':''}"></span>`).join('')}
+  r.timer=requestAnimationFrame(rtFrame);
+}
+function rtTap(){
+  const r=rt.run;if(!r){if(!rt.starting){rt.starting=true;rtStart().finally(()=>rt.starting=false)}return}
+  const t=ac.currentTime-rtLatency()-r.base,win=Math.min(.2,r.spb*.24);
+  let best=null;for(const e of r.plan.exp){if(e.hit!=null)continue;const d=t-e.t;if(Math.abs(d)<=win&&(!best||Math.abs(d)<Math.abs(best.d)))best={e,d}}
+  if(!best){r.extra++;return}
+  best.e.hit=best.d;const ms=Math.round(best.d*1000),ad=Math.abs(ms);
+  $('rt-tap').className='tap '+(ad<=25?'good':ad<=60?'ok2':'bad');setTimeout(()=>{if(rt.run)$('rt-tap').className='tap'},120);
+  const x=50+Math.max(-50,Math.min(50,ms/150*50));$('rt-dots').insertAdjacentHTML('beforeend',`<i style="left:${x}%"></i>`);
+}
+function rtFinish(){
+  const r=rt.run;rtStop();
+  const exp=r.plan.exp,hits=exp.filter(e=>e.hit!=null&&Math.abs(e.hit)<=.06),ds=exp.filter(e=>e.hit!=null).map(e=>e.hit*1000);
+  const pct=Math.round(hits.length/exp.length*100),mean=ds.length?ds.reduce((a,b)=>a+b,0)/ds.length:0,sd=ds.length>1?Math.sqrt(ds.reduce((a,b)=>a+(b-mean)**2,0)/(ds.length-1)):0;
+  $('rt-hit').textContent=pct+' %';$('rt-avg').textContent=ds.length?`${Math.abs(Math.round(mean))} ms ${mean<-3?'früh':mean>3?'spät':''}`:'–';$('rt-sd').textContent=ds.length>1?`± ${Math.round(sd)} ms`:'–';
+  const key=rt.mode+'@'+rt.bpm,rec=pct>(rtBest[key]??-1);if(rec){rtBest[key]=pct;LS.set('rtbest',rtBest)}
+  let msg=pct>=90?'Sehr sicher im Takt. Mach es fünf bpm schneller.':pct>=70?'Gut. Noch eine Runde, dann schneller.':'Langsamer stellen und ruhig bleiben: lieber locker als hektisch.';
+  if(rt.mode==='silent'){const sil=exp.filter(e=>e.silent),sh=sil.filter(e=>e.hit!=null&&Math.abs(e.hit)<=.06).length;msg+=` In der Stille: ${Math.round(sh/sil.length*100)} % Treffer.`;
+    const late=sil.filter(e=>e.hit!=null).map(e=>e.hit*1000);if(late.length>3){const m=late.reduce((a,b)=>a+b,0)/late.length;if(Math.abs(m)>30)msg+=m>0?' Ohne Klick wirst du langsamer.':' Ohne Klick wirst du schneller.'}}
+  if(r.extra>2)msg+=` ${r.extra} Tipper lagen neben jedem Schlag.`;
+  $('rt-res').textContent=(rec?'Neuer Bestwert! ':'')+msg+` Bestwert bei ${rt.bpm} bpm: ${rtBest[key]} %.`;
+  if(rt.mode==='beat'&&ds.length>12&&Math.abs(mean)>20&&sd<45)$('rt-cal').innerHTML=`<div class="tip"><span>Du liegst gleichmäßig ${Math.round(Math.abs(mean))} ms ${mean>0?'zu spät':'zu früh'}. Das kann am Gerät liegen (Bluetooth-Kopfhörer, Lautsprecher).</span><button class="btn2" id="rt-calok" style="flex:none">Ausgleichen</button></div>`;
+  $('rt-calok')?.addEventListener('click',()=>{rtOffset+=mean/1000;LS.set('rtoffset',rtOffset);$('rt-cal').innerHTML='<p class="mute">Ausgeglichen. Zurücksetzen: einmal mit Kabel oder Lautsprecher kalibrieren.</p>'});
+}
+$('rt-tap').addEventListener('pointerdown',e=>{e.preventDefault();rtTap()});
+$('rt-tap').addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();rtTap()}});
 
 /* LEAD GUITAR: scales on the fretboard and licks in tab.
    Strings are numbered 0 = low E … 5 = high e; frets count from the nut. */
@@ -889,6 +1011,8 @@ function inlineChords(text){
   return out.join('\n');
 }
 
+/* a tablature staff line: optional string name, then mostly dashes, fret numbers and technique marks */
+const isTabLine=l=>/^\s*([A-Ha-h][#b]?\s*)?[|:]?[-–0-9hpbrsxv\/\\~|*.() ]{6,}\s*$/.test(l)&&(l.match(/[-–]/g)||[]).length>=4;
 function parseSong(text){
   const song={title:'Ohne Titel',artist:'',bpm:90,bpb:4,capo:0,lines:[]};
   let chorus=false;
@@ -910,6 +1034,7 @@ function parseSong(text){
     const lab=/^\s*\[([^\]]+)\]\s*$/.exec(l);
     if(lab&&!parseChord(lab[1].split(':')[0])){song.lines.push({type:'label',text:lab[1]});continue}
     if(!l.trim()){if(song.lines.at(-1)?.type!=='blank')song.lines.push({type:'blank'});continue}
+    if(isTabLine(l)){const last=song.lines.at(-1);if(last?.type==='tab')last.rows.push(l);else song.lines.push({type:'tab',rows:[l]});continue}
     const segs=[];let rest=l,pre=/^[^\[]*/.exec(rest)[0];
     if(pre)segs.push({chord:null,text:pre});rest=rest.slice(pre.length);
     for(const m of rest.matchAll(/\[([^\]]*)\]([^\[]*)/g)){
@@ -956,6 +1081,7 @@ function renderSheet(){
     if(ln.type!=='lyric'&&inChorus){html+='</div>';inChorus=false}
     if(ln.type==='label'){html+=`<div class="lbl-sec">${esc(ln.text)}</div>`;return}
     if(ln.type==='blank'){html+='<div style="height:8px"></div>';return}
+    if(ln.type==='tab'){html+=`<div class="tabblk" id="ln${li}">${esc(ln.rows.join('\n'))}</div>`;return}
     if(ln.chorus&&!inChorus){html+='<div class="chorus">';inChorus=true}
     if(!ln.chorus&&inChorus){html+='</div>';inChorus=false}
     html+=`<div class="ln" id="ln${li}">`+ln.segs.map((sg,si)=>{
