@@ -50,6 +50,9 @@ details .body{padding:0 14px 14px}
 .cd:hover{border-color:var(--line)}
 .cd b{display:block;font-size:18px;font-stretch:85%}
 .cd svg{width:100%;height:auto;display:block}
+.seg3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--card);padding:4px;border-radius:14px;margin:10px 0}
+.seg3 button{background:none;font-weight:600}
+.seg3 button[aria-selected=true]{background:var(--acc);color:#fff}
 .filters{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
 .filters button{background:var(--card);padding:0 14px;flex:none;font-size:14px}
 .filters button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
@@ -158,6 +161,7 @@ input[type=range]{width:100%;accent-color:var(--acc);min-height:44px}
 <section id="v-chords" hidden>
 <h1>Griffe</h1>
 <p class="mute">Akkorde, Skalen und Licks. Tippen zum Vergrößern und Anhören.</p>
+<div class="seg3" id="libmode" role="tablist"></div>
 <div class="filters" id="filters"></div>
 <div class="diagrams" id="lib"></div>
 </section>
@@ -482,11 +486,16 @@ $('lessons').onclick=e=>{
 };
 
 /* library */
-const GROUPS=['alle','leicht','Septakkorde','mehr','Barré','Powerchords','Skalen','Licks'];let grp='alle';
+/* the library shows chords, scales or licks; chord groups filter only the chords */
+const MODES=['Akkorde','Skalen','Licks'],GROUPS=['alle','leicht','Septakkorde','mehr','Barré','Powerchords'];
+let libMode='Akkorde',grp='alle';
 function renderLib(){
-  $('filters').innerHTML=GROUPS.map(g=>`<button aria-pressed="${g===grp}" data-g="${g}">${g==='alle'?'Akkorde':g==='mehr'?'Erweitert':g}</button>`).join('');
-  $('lib').innerHTML=grp==='Skalen'?Object.keys(SCALES).map(scaleCard).join(''):grp==='Licks'?Object.keys(RIFFS).map(riffCard).join(''):CHORDS.filter(c=>grp==='alle'||c.t===grp).map(c=>card(c.n)).join('');
+  $('libmode').innerHTML=MODES.map(m=>`<button role="tab" aria-selected="${m===libMode}" data-m="${m}">${m}</button>`).join('');
+  $('filters').hidden=libMode!=='Akkorde';
+  $('filters').innerHTML=GROUPS.map(g=>`<button aria-pressed="${g===grp}" data-g="${g}">${g==='alle'?'Alle':g==='mehr'?'Erweitert':g}</button>`).join('');
+  $('lib').innerHTML=libMode==='Skalen'?Object.keys(SCALES).map(scaleCard).join(''):libMode==='Licks'?Object.keys(RIFFS).map(riffCard).join(''):CHORDS.filter(c=>grp==='alle'||c.t===grp).map(c=>card(c.n)).join('');
 }
+$('libmode').onclick=e=>{const b=e.target.closest('[data-m]');if(b){libMode=b.dataset.m;renderLib()}};
 $('filters').onclick=e=>{const b=e.target.closest('[data-g]');if(b){grp=b.dataset.g;renderLib()}};
 
 /* one-minute changes */
