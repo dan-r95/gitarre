@@ -44,6 +44,21 @@ summary::-webkit-details-marker{display:none}
 .num{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--card);font-weight:800}
 .done .num{background:var(--ok);color:#fff}
 details .body{padding:0 14px 14px}
+.chk{display:flex;align-items:center;gap:8px;justify-content:center;border-radius:12px;min-height:44px;padding:0 14px}
+.chk input{width:20px;height:20px;accent-color:var(--acc)}
+#vb-cv{width:100%;height:auto;aspect-ratio:680/260;background:var(--card);border-radius:14px;margin:10px 0 4px;display:block}
+.vb-msg{margin:6px 0}
+.vb-msg.good::before{content:'✓ ';color:var(--ok);font-weight:800}
+.vb-msg.warn::before{content:'! ';color:var(--acc);font-weight:800}
+#mk>summary{grid-template-columns:36px minmax(0,1fr)}
+#mk>summary small{display:block;color:var(--mute);font-size:13px;font-weight:400}
+.mk-ch{border-top:1px solid var(--line);padding:10px 0}
+.mk-ch h3{margin:0 0 4px;font-size:18px}
+.mk-ch ul{margin:4px 0 8px;padding-left:20px}
+.mk-time{display:grid;grid-template-columns:48px minmax(0,1fr);gap:4px 8px;font-size:14px;margin:6px 0}
+.mk-time b{font-variant-numeric:tabular-nums;color:var(--mute)}
+.mk-check{display:flex;gap:10px;align-items:flex-start;padding:6px 0;cursor:pointer}
+.mk-check input{width:22px;height:22px;flex:none;accent-color:var(--ok);margin-top:1px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .diagrams{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;margin:10px 0}
 .cd{background:var(--card);border-radius:14px;padding:8px 6px 6px;text-align:center;cursor:pointer;border:2px solid transparent}
@@ -164,6 +179,11 @@ input[type=range]{width:100%;accent-color:var(--acc);min-height:44px}
 <p id="lp-sum"></p>
 <div class="prog" aria-hidden="true"><i id="lp-bar" style="width:0"></i></div>
 </div>
+<details id="mk"><summary><span class="num">★</span><b>Meine Kurse<small id="mk-sum">Eigene Kursinhalte, nur auf diesem Gerät</small></b></summary><div class="body">
+<div id="mk-list"></div>
+<div class="row" style="margin-top:10px"><label class="btn2 chk">Datei importieren<input type="file" id="mk-file" accept=".json,application/json,text/plain" hidden></label><button class="btn2" id="mk-paste">Aus Zwischenablage</button></div>
+<p class="mute" id="mk-msg">Importierte Kurse liegen nur im Speicher dieses Geräts, nicht auf der Website.</p>
+</div></details>
 <div id="lessons"></div>
 </section>
 
@@ -247,6 +267,20 @@ input[type=range]{width:100%;accent-color:var(--acc);min-height:44px}
 </div>
 <p id="rt-res"></p>
 <div id="rt-cal"></div>
+
+<h2 id="vb-h">Vibrato-Check</h2>
+<p class="mute">Halte einen Ton mit Vibrato. Die App hört über das Mikrofon zu und zeigt, ob du sauber zum Ton zurückkommst, wie breit und gleichmäßig das Vibrato ist und ob es zum Tempo passt.</p>
+<div class="row"><select id="vb-note" aria-label="Ton" style="flex:1 1 200px"></select><select id="vb-speed" aria-label="Geschwindigkeit" style="flex:1 1 160px"></select></div>
+<div class="row" style="margin-top:8px"><div class="stepper" style="flex:1 1 150px"><button id="vb-slow" aria-label="Langsamer">−</button><span>Tempo<b id="vb-bpm">70</b></span><button id="vb-fast" aria-label="Schneller">+</button></div><label class="btn2 chk"><input type="checkbox" id="vb-click" checked> Klick</label></div>
+<canvas id="vb-cv" width="680" height="260" aria-label="Tonhöhe über die Zeit"></canvas>
+<p class="mute" style="font-size:13px;margin:0">Grüne Linie: der Zielton. Die Kurve soll nach oben gehen und jedes Mal auf die Linie zurückkommen.</p>
+<div class="row" style="margin-top:10px"><button class="btn2" id="vb-demo" style="flex:1">Beispiel anhören</button><button class="btn" id="vb-go" style="flex:1">Aufnehmen</button></div>
+<div class="stat">
+<div><b id="vb-ret">–</b><span>Rückkehr zum Ton</span></div>
+<div><b id="vb-wid">–</b><span>Breite</span></div>
+<div><b id="vb-rate">–</b><span>Wellen pro Sekunde</span></div>
+</div>
+<div id="vb-res"></div>
 
 <h2>Akkordwechsel in einer Minute</h2>
 <p class="mute">Wechsle so oft du kannst zwischen zwei Akkorden und tippe bei jedem Wechsel. Wer täglich eine Minute übt, wird schnell sauberer.</p>
@@ -1233,6 +1267,195 @@ $('ed-del').onclick=()=>{if(!editing||!confirm('Song löschen?'))return;mySongs=
 renderSongList();
 renderLessons();renderLib();pairChanged();renderStrum();progChanged();
 show(LS.get('view','learn'));
+
+/* vibrato check: the pitch of one held note, in cents above the target note,
+   sampled once per animation frame while the microphone records */
+const VIB_NOTES=[{n:'H-Saite, 10. Bund (A)',m:69},{n:'G-Saite, 9. Bund (E)',m:64},{n:'hohe E-Saite, 8. Bund (C)',m:72},{n:'G-Saite, 7. Bund (D)',m:62},{n:'H-Saite, 8. Bund (G)',m:67},{n:'G-Saite, 14. Bund (A)',m:69}];
+// sub: vibrato waves per beat; 0 leaves the speed free
+const VIB_SPEEDS={slow:{n:'Langsam: Achtel',sub:2},mid:{n:'Mittel: Triolen',sub:3},fast:{n:'Schnell: Sechzehntel',sub:4},free:{n:'Frei, ohne Vorgabe',sub:0}};
+const VIB_SECS=4,VIB_LO=-60,VIB_HI=160;
+const vib={note:0,speed:'slow',bpm:70,click:true,rec:null,pts:[]};
+const vibHz=m=>440*2**((m-69)/12);
+const vibTarget=()=>VIB_SPEEDS[vib.speed].sub*vib.bpm/60;
+
+$('vb-note').innerHTML=VIB_NOTES.map((n,i)=>`<option value="${i}">${n.n}</option>`).join('');
+$('vb-speed').innerHTML=Object.entries(VIB_SPEEDS).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('');
+function vibSync(){$('vb-note').value=vib.note;$('vb-speed').value=vib.speed;$('vb-bpm').textContent=vib.bpm;$('vb-click').checked=vib.click;vibDraw()}
+$('vb-note').onchange=e=>{vib.note=+e.target.value;vib.pts=[];vibDraw()};
+$('vb-speed').onchange=e=>{vib.speed=e.target.value;vibDraw()};
+$('vb-slow').onclick=()=>{vib.bpm=Math.max(40,vib.bpm-5);vibSync()};
+$('vb-fast').onclick=()=>{vib.bpm=Math.min(160,vib.bpm+5);vibSync()};
+$('vb-click').onchange=e=>vib.click=e.target.checked;
+$('vb-go').onclick=()=>vib.rec?vibStop('Abgebrochen.'):vibRecord();
+$('vb-demo').onclick=vibDemo;
+
+// A guitar vibrato only bends upwards: the pitch rises by the width and comes
+// back to the fretted note, once per wave.
+function vibDemo(){
+  const a=ctx(),at=a.currentTime+.05,dur=2.1,s=a.createBufferSource(),g=a.createGain();
+  s.buffer=pluckBuf(vibHz(VIB_NOTES[vib.note].m));g.gain.value=.6;
+  const rate=vibTarget()||4.5,n=256,curve=new Float32Array(n);
+  for(let i=0;i<n;i++){const t=i/(n-1)*dur,w=t<.25?0:55;curve[i]=2**(w*(1-Math.cos(2*Math.PI*rate*(t-.25)))/2/1200)}
+  s.playbackRate.setValueCurveAtTime(curve,at,dur);s.connect(g).connect(a.destination);s.start(at);
+}
+
+async function vibRecord(){
+  let stream;
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}
+  catch{vibReport([{k:'warn',t:location.protocol!=='https:'?'Das Mikrofon geht nur über die https-Adresse.':'Kein Zugriff aufs Mikrofon. In den iPhone-Einstellungen für Safari erlauben.'}]);return}
+  const a=ctx();if(a.state!=='running')await a.resume();
+  const an=a.createAnalyser();an.fftSize=2048;const src=a.createMediaStreamSource(stream);src.connect(an);
+  const spb=60/vib.bpm,lead=vib.click?4*spb:1,start=a.currentTime+.1,t0=start+lead,data=new Float32Array(an.fftSize),target=vibHz(VIB_NOTES[vib.note].m);
+  if(vib.click)for(let i=0;(i*spb)<lead+VIB_SECS;i++)click(start+i*spb,i%4===0);
+  vib.pts=[];vib.rec={stream,src,raf:0};
+  $('vb-go').textContent='Stopp';vibReport([{k:'',t:vib.click?'Einzählen, dann den Ton anschlagen und Vibrato halten.':'Gleich geht es los: Ton anschlagen und Vibrato halten.'}]);
+  const step=()=>{
+    if(!vib.rec)return;
+    const now=a.currentTime;
+    if(now>=t0){
+      an.getFloatTimeDomainData(data);const f=pitch(data,a.sampleRate);
+      let c=f>0?1200*Math.log2(f/target):null;
+      if(c!=null&&Math.abs(c)>600)c-=1200*Math.round(c/1200); // an octave error of the pitch detector
+      vib.pts.push({t:now-t0,c});
+    }else $('vb-res').firstChild&&($('vb-res').firstChild.textContent=`Einzählen … ${Math.ceil((t0-now)/spb)}`);
+    vibDraw();
+    if(now<t0+VIB_SECS)vib.rec.raf=requestAnimationFrame(step);else vibStop();
+  };
+  step();
+}
+function vibStop(msg){
+  if(!vib.rec)return;
+  cancelAnimationFrame(vib.rec.raf);vib.rec.src.disconnect();vib.rec.stream.getTracks().forEach(t=>t.stop());vib.rec=null;
+  $('vb-go').textContent='Aufnehmen';
+  if(msg)return vibReport([{k:'',t:msg}]);
+  const r=vibAnalyze(vib.pts);vibDraw(r);vibReport(vibAdvice(r),r);
+}
+
+// Turns the samples into the numbers the advice is about: ret is the lowest
+// point of the waves (0 = back on the note), width the median rise of a wave,
+// rate the waves per second and cv how much the wave lengths vary.
+function vibAnalyze(pts){
+  const raw=pts.filter(p=>p.c!=null&&p.c>-250&&p.c<350);
+  if(raw.length<20||raw.length<pts.length*.4)return{ok:false,why:'quiet'};
+  const med=a=>{const x=[...a].sort((p,q)=>p-q);return x.length?x[x.length>>1]:NaN};
+  const sm=raw.map((p,i)=>({t:p.t,c:med(raw.slice(Math.max(0,i-2),i+3).map(q=>q.c))}));
+  const center=med(sm.map(p=>p.c));
+  if(Math.abs(center)>150)return{ok:false,why:'note',center};
+  const H=6,ext=[];let state=null,best=sm[0],mn=sm[0],mx=sm[0];
+  for(const p of sm){
+    if(state===null){
+      if(p.c<mn.c)mn=p;if(p.c>mx.c)mx=p;
+      if(p.c>mn.c+H){ext.push({...mn,k:'lo'});state='up';best=p}
+      else if(p.c<mx.c-H){ext.push({...mx,k:'hi'});state='down';best=p}
+    }else if(state==='up'){if(p.c>best.c)best=p;else if(p.c<best.c-H){ext.push({...best,k:'hi'});state='down';best=p}}
+    else{if(p.c<best.c)best=p;else if(p.c>best.c+H){ext.push({...best,k:'lo'});state='up';best=p}}
+  }
+  const his=ext.filter(e=>e.k==='hi'),los=ext.filter(e=>e.k==='lo');
+  if(his.length<3||los.length<2)return{ok:true,still:true,center,ret:Math.round(med(sm.map(p=>p.c)))};
+  const dts=his.slice(1).map((h,i)=>h.t-his[i].t),mean=dts.reduce((a,b)=>a+b,0)/dts.length;
+  const sd=Math.sqrt(dts.reduce((a,b)=>a+(b-mean)**2,0)/dts.length);
+  const rises=ext.slice(1).map((e,i)=>Math.abs(e.c-ext[i].c));
+  return{ok:true,ret:Math.round(med(los.map(e=>e.c))),width:Math.round(med(rises)),rate:1/med(dts),cv:sd/mean,waves:dts.length,ext};
+}
+
+function vibAdvice(r){
+  if(!r.ok)return[{k:'warn',t:r.why==='quiet'?'Kaum ein klarer Ton gehört. Näher ans Mikrofon, den Ton kräftig anschlagen und klingen lassen, andere Saiten abdämpfen.':`Der Ton liegt ${Math.round(r.center/100)} Halbtöne neben dem Ziel. Falscher Bund, oder ist die Gitarre verstimmt?`}];
+  if(r.still)return[{k:'warn',t:'Ein Ton, aber kaum Bewegung. Das Vibrato war schmaler als 6 Cent oder hatte weniger als drei Wellen. Mehr aus dem Handgelenk schieben, ruhig auch die Gitarre ein wenig mitbewegen.'}];
+  const out=[];
+  if(Math.abs(r.ret)<=12)out.push({k:'good',t:'Du kommst jedes Mal auf den Ton zurück.'});
+  else if(r.ret>12)out.push({k:'warn',t:`Der tiefste Punkt liegt ${r.ret} Cent über dem Ton: Du lässt die Saite nicht ganz zurück. So klingt der Ton schief, auf dem Grundton fällt das am meisten auf. Nach jeder Welle die Saite ganz auf den gegriffenen Ton zurücklassen.`});
+  else out.push({k:'warn',t:`Der tiefste Punkt liegt ${-r.ret} Cent unter dem Ton. Ist die Gitarre gestimmt? Sonst drückt der Finger die Saite seitlich nach unten.`});
+  if(r.width<15)out.push({k:'warn',t:`Sehr schmal (${r.width} Cent), man hört es kaum. Weiter schieben.`});
+  else if(r.width<=70)out.push({k:'good',t:`Breite ${r.width} Cent, gut hörbar.`});
+  else if(r.width<=120)out.push({k:'good',t:`Breit (${r.width} Cent), klingt nach Blues und Rock.`});
+  else out.push({k:'warn',t:`${r.width} Cent ist schon ein Bending. Für Vibrato reicht weniger, etwa ein Viertel- bis Halbton.`});
+  const want=vibTarget();
+  if(want){
+    const q=r.rate/want;
+    if(Math.abs(q-1)<=.15)out.push({k:'good',t:`${r.rate.toFixed(1)} Wellen pro Sekunde, das passt zu ${VIB_SPEEDS[vib.speed].n.split(': ')[1]} bei ${vib.bpm} bpm.`});
+    else out.push({k:'warn',t:`${r.rate.toFixed(1)} Wellen pro Sekunde, Ziel sind ${want.toFixed(1)}. Du bist ${q>1?'zu schnell':'zu langsam'}. Eine Welle pro ${({2:'Achtel',3:'Triole',4:'Sechzehntel'})[VIB_SPEEDS[vib.speed].sub]}, im Klick mitzählen.`});
+  }else{
+    const per=r.rate*60/vib.bpm,names=[[2,'Achtel'],[3,'Triolen'],[4,'Sechzehntel']],near=names.reduce((a,b)=>Math.abs(b[0]-per)<Math.abs(a[0]-per)?b:a);
+    out.push({k:'',t:`${r.rate.toFixed(1)} Wellen pro Sekunde, bei ${vib.bpm} bpm am ehesten ${near[1]}.`});
+  }
+  if(r.cv<.15)out.push({k:'good',t:'Gleichmäßige Wellen.'});
+  else if(r.cv<.3)out.push({k:'',t:'Die Wellen sind noch etwas unterschiedlich lang. Mit Klick und langsamer üben.'});
+  else out.push({k:'warn',t:'Die Wellen sind unregelmäßig. Erst langsam mit Klick, jede Welle genau auf den Schlag.'});
+  return out;
+}
+
+function vibReport(msgs,r){
+  $('vb-res').innerHTML=msgs.map(m=>`<p class="vb-msg ${m.k}">${esc(m.t)}</p>`).join('');
+  $('vb-ret').textContent=r&&r.ok&&r.ret!=null?(r.ret>0?'+':'')+r.ret+' ct':'–';
+  $('vb-wid').textContent=r&&r.width!=null?r.width+' ct':'–';
+  $('vb-rate').textContent=r&&r.rate?r.rate.toFixed(1):'–';
+}
+
+// Canvas cannot parse light-dark(), so the colour is resolved through the
+// canvas element's own computed style, which follows the current scheme.
+function vibColor(v){const cv=$('vb-cv');cv.style.color=`var(${v})`;return getComputedStyle(cv).color}
+function vibDraw(r){
+  const cv=$('vb-cv'),g=cv.getContext('2d'),W=cv.width,Hh=cv.height;
+  const ink=vibColor('--mute'),ok=vibColor('--ok'),acc=vibColor('--acc');
+  const x=t=>8+t/VIB_SECS*(W-16),y=c=>Hh-14-(c-VIB_LO)/(VIB_HI-VIB_LO)*(Hh-28);
+  g.clearRect(0,0,W,Hh);g.font='13px system-ui';g.lineWidth=1;
+  const want=vibTarget();
+  if(want){g.strokeStyle=ink;g.globalAlpha=.18;for(let t=0;t<VIB_SECS;t+=1/want){g.beginPath();g.moveTo(x(t),8);g.lineTo(x(t),Hh-8);g.stroke()}g.globalAlpha=1}
+  g.strokeStyle=ink;g.globalAlpha=.4;g.setLineDash([4,4]);g.beginPath();g.moveTo(8,y(100));g.lineTo(W-8,y(100));g.stroke();g.setLineDash([]);g.globalAlpha=1;
+  g.fillStyle=ink;g.fillText('+1 Halbton',12,y(100)-5);
+  g.strokeStyle=ok;g.lineWidth=3;g.beginPath();g.moveTo(8,y(0));g.lineTo(W-8,y(0));g.stroke();
+  g.fillStyle=ok;g.fillText('Zielton',12,y(0)+16);
+  g.strokeStyle=acc;g.lineWidth=2.5;g.beginPath();let pen=false;
+  for(const p of vib.pts){if(p.c==null||p.c<VIB_LO-40||p.c>VIB_HI+40){pen=false;continue}const px=x(p.t),py=y(Math.max(VIB_LO,Math.min(VIB_HI,p.c)));pen?g.lineTo(px,py):g.moveTo(px,py);pen=true}
+  g.stroke();
+  if(r&&r.ext){for(const e of r.ext.filter(e=>e.k==='lo')){g.fillStyle=Math.abs(e.c)<=12?ok:acc;g.beginPath();g.arc(x(e.t),y(e.c),4,0,7);g.fill()}}
+}
+vibSync();
+
+/* "Meine Kurse": course notes the learner imports as JSON. They live only in
+   this device's storage; the published app ships no course content.
+   Format: {kurs, von?, kapitel:[{nr, titel, kern:[text], zeit:[[m:ss, text]],
+   uebungen:[{text, tool:'vibrato'|'riff'|'scale'|'rhythm'|'chord', ...}], check:[text]}]} */
+let kurse=LS.get('kurse',[]),kursDone=new Set(LS.get('kursdone',[]));
+const kursKey=(k,c,i)=>`${k.kurs}|${c.nr}|${i}`;
+function renderKurse(){
+  const total=kurse.reduce((a,k)=>a+k.kapitel.reduce((b,c)=>b+(c.check||[]).length,0),0),got=[...kursDone].filter(x=>kurse.some(k=>x.startsWith(k.kurs+'|'))).length;
+  $('mk-sum').textContent=kurse.length?`${kurse.length} ${kurse.length===1?'Kurs':'Kurse'} · ${got} von ${total} Punkten abgehakt`:'Eigene Kursinhalte, nur auf diesem Gerät';
+  $('mk-list').innerHTML=kurse.map((k,ki)=>`<details ${kurse.length===1?'open':''}><summary style="grid-template-columns:minmax(0,1fr) auto"><b>${esc(k.kurs)}${k.von?`<small class="mute" style="display:block;font-weight:400">${esc(k.von)}</small>`:''}</b><span class="mute">${k.kapitel.length} Kap.</span></summary><div class="body">
+    ${k.kapitel.map((c,ci)=>{const ch=c.check||[],n=ch.filter((_,i)=>kursDone.has(kursKey(k,c,i))).length;return `<div class="mk-ch">
+      <h3>${esc(c.nr)} · ${esc(c.titel)} <span class="mute" style="font-size:14px;font-weight:400">${ch.length?`${n}/${ch.length}`:''}</span></h3>
+      ${(c.kern||[]).length?`<ul>${c.kern.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}
+      ${(c.zeit||[]).length?`<p class="mute" style="margin:8px 0 0;font-size:13px">Im Video</p><div class="mk-time">${c.zeit.map(([t,x])=>`<b>${esc(t)}</b><span>${esc(x)}</span>`).join('')}</div>`:''}
+      ${(c.uebungen||[]).length?`<div class="row" style="margin:8px 0">${c.uebungen.map((u,ui)=>`<button class="btn2" data-mk="${ki}.${ci}.${ui}">${esc(u.text)}</button>`).join('')}</div>`:''}
+      ${ch.map((t,i)=>`<label class="mk-check"><input type="checkbox" data-mkc="${esc(kursKey(k,c,i))}" ${kursDone.has(kursKey(k,c,i))?'checked':''}><span>${esc(t)}</span></label>`).join('')}
+    </div>`}).join('')}
+    <button class="btn2" data-mkdel="${ki}" style="margin-top:8px">Kurs entfernen</button></div></details>`).join('');
+}
+$('mk-list').onclick=e=>{
+  const b=e.target.closest('[data-mk]'),del=e.target.closest('[data-mkdel]');
+  if(del){if(confirm('Kurs und Häkchen von diesem Gerät löschen?')){kurse.splice(+del.dataset.mkdel,1);LS.set('kurse',kurse);renderKurse()}return}
+  if(!b)return;const[ki,ci,ui]=b.dataset.mk.split('.').map(Number);kursDrill(kurse[ki].kapitel[ci].uebungen[ui]);
+};
+$('mk-list').onchange=e=>{const c=e.target.closest('[data-mkc]');if(!c)return;c.checked?kursDone.add(c.dataset.mkc):kursDone.delete(c.dataset.mkc);LS.set('kursdone',[...kursDone]);renderKurse()};
+function kursDrill(u){
+  if(u.tool==='vibrato'){
+    const i=VIB_NOTES.findIndex(n=>n.m===u.note);vib.note=i<0?0:i;if(VIB_SPEEDS[u.speed])vib.speed=u.speed;if(u.bpm)vib.bpm=u.bpm;vib.pts=[];vibSync();vibReport([]);
+    show('practice');$('vb-h').scrollIntoView();
+  }else if(u.tool==='rhythm'){show('practice');if(u.mode)$('rt-mode').value=u.mode,$('rt-mode').dispatchEvent(new Event('change'));$('rt-h').scrollIntoView()}
+  else if(u.tool==='riff'&&RIFFS[u.id])openLead('riff',u.id);
+  else if(u.tool==='scale'&&SCALES[u.id])openLead('scale',u.id,u.view||1);
+  else if(u.tool==='chord'&&BY[u.id])openChord(u.id);
+}
+function importKurs(text){
+  let k;try{k=JSON.parse(text)}catch{$('mk-msg').textContent='Das ist keine Kursdatei (kein gültiges JSON).';return}
+  if(!k||typeof k.kurs!=='string'||!Array.isArray(k.kapitel)){$('mk-msg').textContent='In der Datei fehlen „kurs“ oder „kapitel“.';return}
+  k.kapitel.sort((a,b)=>(+a.nr||0)-(+b.nr||0));
+  const i=kurse.findIndex(x=>x.kurs===k.kurs);i<0?kurse.push(k):kurse[i]=k;
+  LS.set('kurse',kurse);renderKurse();$('mk-msg').textContent=`„${k.kurs}“ importiert: ${k.kapitel.length} Kapitel. Liegt nur auf diesem Gerät.`;
+}
+$('mk-file').onchange=async e=>{const f=e.target.files[0];if(f)importKurs(await f.text());e.target.value=''};
+$('mk-paste').onclick=async()=>{let t='';try{t=await navigator.clipboard.readText()}catch{}t?importKurs(t):$('mk-msg').textContent='Zwischenablage ist leer oder gesperrt. Kopiere den Kurstext und tippe erneut.'};
+renderKurse();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
