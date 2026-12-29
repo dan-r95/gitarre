@@ -167,7 +167,19 @@ input[type=range]{width:100%;accent-color:var(--acc);min-height:44px}
 <div id="song-list-view">
 <h1>Songs</h1>
 <p class="mute">Spiel im Takt mit: Der aktuelle Akkord leuchtet, der Text scrollt mit. Text von einer Akkordseite kannst du einfach einfügen.</p>
-<button class="btn" id="song-new" style="width:100%">+ Song einfügen</button>
+<div class="row"><button class="btn" id="song-clip">Aus Zwischenablage</button><button class="btn2" id="song-new">+ Selbst eintippen</button></div>
+<details class="ug" style="margin-top:10px"><summary style="grid-template-columns:minmax(0,1fr) auto"><b>Songs von Ultimate Guitar holen</b><span class="mute">Anleitung</span></summary><div class="body">
+<p><b>Schnell:</b> Song auf ultimate-guitar.com in Safari öffnen, den Text mit den Akkorden markieren, kopieren, hier auf „Aus Zwischenablage“ tippen.</p>
+<p><b>Bequem mit dem Lesezeichen „→ Gitarre“:</b> Es kopiert den ganzen Song samt Titel, Interpret und Kapo mit einem Tipp. Einmal einrichten:</p>
+<ol style="padding-left:20px;margin:6px 0">
+<li>Hier auf „Lesezeichen-Code kopieren“ tippen.</li>
+<li>In Safari irgendeine Seite als Lesezeichen sichern (Teilen → Lesezeichen hinzufügen), Name „→ Gitarre“.</li>
+<li>Lesezeichen öffnen → Bearbeiten → das Lesezeichen antippen → die Adresse löschen und den Code einfügen.</li>
+</ol>
+<p>Danach: Song auf Ultimate Guitar öffnen → Adressleiste antippen → „→ Gitarre“ wählen → hier „Aus Zwischenablage“.</p>
+<button class="btn2" id="ug-copy" style="width:100%">Lesezeichen-Code kopieren</button>
+<p class="mute" id="ug-msg"></p>
+</div></details>
 <ul class="songs" id="song-list"></ul>
 </div>
 <div id="song-view" hidden>
@@ -336,7 +348,13 @@ const CHORDS=[
  {n:'Dmaj7',f:[-1,-1,0,2,2,2],g:[0,0,0,1,1,1],t:'mehr',tip:'Drei Finger nebeneinander im 2. Bund.'},
  {n:'F',f:[1,3,3,2,1,1],g:[1,3,4,2,1,1],t:'Barré',barre:{fret:1,from:0},tip:'Zeigefinger über alle Saiten im 1. Bund. Daumen hinten mittig, Finger nah am Bundstäbchen.'},
  {n:'Hm',f:[-1,2,4,4,3,2],g:[0,1,3,4,2,1],t:'Barré',barre:{fret:2,from:1},tip:'Am-Form mit Barré im 2. Bund. Tiefe E-Saite nicht anschlagen.'},
- {n:'Fm',f:[1,3,3,1,1,1],g:[1,3,4,1,1,1],t:'Barré',barre:{fret:1,from:0},tip:'Em-Form mit Barré im 1. Bund.'}
+ {n:'Fm',f:[1,3,3,1,1,1],g:[1,3,4,1,1,1],t:'Barré',barre:{fret:1,from:0},tip:'Em-Form mit Barré im 1. Bund.'},
+ {n:'E5',f:[0,2,2,-1,-1,-1],g:[0,1,2,0,0,0],t:'Powerchords',tip:'Grundton und Quinte: leere E-Saite plus zwei Finger im 2. Bund. Nur die drei tiefen Saiten anschlagen.'},
+ {n:'A5',f:[-1,0,2,2,-1,-1],g:[0,0,1,2,0,0],t:'Powerchords',tip:'Leere A-Saite plus 2. Bund auf D- und G-Saite.'},
+ {n:'D5',f:[-1,-1,0,2,3,-1],g:[0,0,0,1,3,0],t:'Powerchords',tip:'Leere D-Saite plus 2. Bund auf der G-Saite und 3. Bund auf der H-Saite.'},
+ {n:'G5',f:[3,5,5,-1,-1,-1],g:[1,3,4,0,0,0],t:'Powerchords',tip:'Die Grundform: Zeigefinger auf dem Grundton, Ring- und kleiner Finger zwei Bünde weiter. Verschiebbar über das ganze Griffbrett.'},
+ {n:'C5',f:[-1,3,5,5,-1,-1],g:[0,1,3,4,0,0],t:'Powerchords',tip:'Dieselbe Form auf der A-Saite. Die Kuppe des Zeigefingers dämpft die tiefe E-Saite.'},
+ {n:'F5',f:[1,3,3,-1,-1,-1],g:[1,3,4,0,0,0],t:'Powerchords',tip:'Die Powerchord-Form im 1. Bund, viel leichter als das volle F.'}
 ];
 const BY=Object.fromEntries(CHORDS.map(c=>[c.n,c]));
 
@@ -354,7 +372,13 @@ const LESSONS=[
  {t:'Moll-Pentatonik: die erste Box',c:[],sc:['minpent'],x:'Fünf Töne, mit denen fast nichts falsch klingt: die Grundlage für Rock-, Blues- und Pop-Soli. Box 1 in a-Moll liegt im 5. Bund. Zeigefinger spielt alles im 5. Bund, Ringfinger den 7., kleiner Finger den 8. Die schwarzen Punkte sind der Grundton A, dort enden gute Phrasen.',task:'Box 1 bei 70 bpm in Achteln hoch und runter, mit Wechselschlag (ab, auf, ab, auf) und ohne Pause am Wendepunkt.'},
  {t:'Erste Licks',c:[],rf:['first','pull','lowrock'],x:'Ein Lick ist ein kurzer Baustein, den du in Soli immer wieder einsetzt. Lerne jeden zuerst langsam mit Schleife, dann schneller. Spiele die Licks auf dem Grundton zu Ende, dann klingen sie fertig.',task:'Alle drei Licks fünfmal hintereinander sauber bei 80 bpm.'},
  {t:'Hammer-on, Pull-off, Slide, Bending',c:[],rf:['hammer','slide','bend'],x:'Damit klingen Licks wie gesungen. Hammer-on (h): den zweiten Ton nur mit dem Finger aufschlagen. Pull-off (p): den Finger seitlich abziehen. Slide (/): auf der Saite rutschen, Druck halten. Bending (b): die Saite mit drei Fingern hochschieben, bis sie wie der Ton zwei Bünde höher klingt.',task:'Bending sauber auf Tonhöhe: vergleiche mit dem Ton im 9. Bund der G-Saite.'},
- {t:'Solo über einen 12-Takt-Blues',c:[],sc:['blues','minpent:2'],rf:['blue'],prog:7,x:'Der Blues in A läuft über A7, D7 und E7 in zwölf Takten. Starte unter Üben die Folge „Blues in A“ mit „Akkord mitspielen“ und spiele dazu Licks aus Box 1. Die blaue Blue Note (Eb) gibt den Blues-Klang, aber nur als Durchgangston. Box 2 erweitert dein Revier nach oben.',task:'Zwölf Takte durchgehend improvisieren: Licks, Pausen, und am Ende auf dem A landen.'}
+ {t:'Solo über einen 12-Takt-Blues',c:[],sc:['blues','minpent:2'],rf:['blue'],prog:7,x:'Der Blues in A läuft über A7, D7 und E7 in zwölf Takten. Starte unter Üben die Folge „Blues in A“ mit „Akkord mitspielen“ und spiele dazu Licks aus Box 1. Die blaue Blue Note (Eb) gibt den Blues-Klang, aber nur als Durchgangston. Box 2 erweitert dein Revier nach oben.',task:'Zwölf Takte durchgehend improvisieren: Licks, Pausen, und am Ende auf dem A landen.'},
+ {t:'Powerchords',c:['E5','A5','D5','G5','C5','F5'],x:'Der Klang von Rock: nur Grundton und Quinte, ohne Terz. Darum klingt er auch mit Verzerrung sauber. Eine Form aus zwei bis drei Fingern, die du über das Griffbrett schiebst: Grundton auf der E- oder A-Saite, die Töne darunter zwei Bünde weiter. Alle anderen Saiten dämpft der Zeigefinger.',task:'25 Wechsel G5 ⇄ C5 in einer Minute.',pair:['G5','C5']},
+ {t:'Palm Muting und der Chug',c:[],rf:['chug'],x:'Lege die Handkante der Anschlaghand auf die Saiten, genau dort, wo sie am Steg aufliegen. Zu weit vorn klingt es erstickt, zu weit hinten offen. Der gedämpfte Achtel-Chug ist der Motor von Rock und Metal.',task:'Chug in E eine Minute in Schleife bei 110 bpm, alle Achtel gleich laut und gleich kurz.'},
+ {t:'Powerchord-Riffs',c:[],rf:['pcriff'],prog:8,x:'Riffs wechseln zwischen gedämpften Achteln und offenen Akkorden. Die Hand rutscht zwischen den Lagen, ohne die Form zu verlieren. Zum Mitspielen gibt es die Folge „Rock in A“.',task:'Das Riff viermal ohne Fehler hintereinander, dann „Rock in A“ mit Palm Mute auf jeder Achtel.'},
+ {t:'Triolen-Licks',c:[],rf:['triplet'],x:'Schnell klingen heißt oft: ein kurzes Muster wiederholen. Der Triolen-Lick spielt drei Töne pro Schlag und endet mit einem Bending. Erst bei 50 bpm sauber, dann jede Woche fünf bpm schneller.',task:'Viermal das Muster plus Bending bei 75 bpm im Takt.'},
+ {t:'Doublestops und Vibrato',c:[],rf:['dstop'],x:'Zwei Saiten gleichzeitig klingen dicker als ein Ton. Vibrato macht aus einem gehaltenen Ton einen gesungenen: Der Finger zieht die Saite gleichmäßig minimal hoch und lässt sie zurück, der Impuls kommt aus dem Handgelenk.',task:'Den letzten Ton zwei Takte lang mit gleichmäßigem Vibrato halten.'},
+ {t:'Oktaven',c:[],rf:['octave'],x:'Oktaven verdoppeln eine Melodie und klingen nach Rock-Hymne. Die Saite zwischen den beiden Tönen dämpft der Zeigefinger, darum darfst du kräftig über alle drei schlagen.',task:'Die Oktaven-Melodie ohne Nebengeräusche der mittleren Saite.'}
 ];
 
 const PROGS=[
@@ -365,7 +389,8 @@ const PROGS=[
  {n:'A – D – E (Blues)',c:['A','A','D','A','E','D','A','E']},
  {n:'D – A – Hm – G',c:['D','A','Hm','G']},
  {n:'Em – Am (Anfänger)',c:['Em','Am']},
- {n:'Blues in A (12 Takte)',c:['A7','A7','A7','A7','D7','D7','A7','A7','E7','D7','A7','E7']}
+ {n:'Blues in A (12 Takte)',c:['A7','A7','A7','A7','D7','D7','A7','A7','E7','D7','A7','E7']},
+ {n:'Rock in A (Powerchords)',c:['A5','A5','F5','G5']}
 ];
 
 const PATTERNS=[
@@ -457,7 +482,7 @@ $('lessons').onclick=e=>{
 };
 
 /* library */
-const GROUPS=['alle','leicht','Septakkorde','mehr','Barré','Skalen','Licks'];let grp='alle';
+const GROUPS=['alle','leicht','Septakkorde','mehr','Barré','Powerchords','Skalen','Licks'];let grp='alle';
 function renderLib(){
   $('filters').innerHTML=GROUPS.map(g=>`<button aria-pressed="${g===grp}" data-g="${g}">${g==='alle'?'Akkorde':g==='mehr'?'Erweitert':g}</button>`).join('');
   $('lib').innerHTML=grp==='Skalen'?Object.keys(SCALES).map(scaleCard).join(''):grp==='Licks'?Object.keys(RIFFS).map(riffCard).join(''):CHORDS.filter(c=>grp==='alle'||c.t===grp).map(c=>card(c.n)).join('');
@@ -599,6 +624,11 @@ const RIFFS={
   hammer:{n:'Hammer-on-Lick',tip:'Den Ton im 7. Bund nicht anschlagen, nur mit dem Ringfinger aufschlagen.',bpm:80,notes:[[3,5,1],[3,7,1,'h'],[2,7,1],[3,5,1],[3,7,1,'h'],[2,5,1],[2,7,2,'h']]},
   slide:{n:'Slide-Lick',tip:'Vom 5. in den 7. Bund rutschen, ohne neu anzuschlagen. Druck halten, sonst stirbt der Ton.',bpm:75,notes:[[3,5,1],[3,7,1,'/'],[4,5,2],[3,7,1],[3,5,1],[2,7,2]]},
   bend:{n:'Bending-Lick',tip:'G-Saite im 7. Bund einen Ganzton hochziehen, bis sie wie der 9. Bund klingt. Ring-, Mittel- und Zeigefinger schieben gemeinsam.',bpm:70,notes:[[3,7,2,'b'],[4,5,1],[4,8,1],[4,5,1],[3,7,1],[3,5,1],[2,7,2]]},
+  chug:{n:'Chug in E',tip:'Handkante auf die Saiten direkt am Steg, nur Abschläge. Die gedämpften Achtel bleiben kurz, die zwei Powerchords am Ende klingen offen.',bpm:110,key:false,notes:[...Array(6).fill([[0,1],[0,2],1,'pm']),[[0,1],[3,5],1],[[0,1],[5,7],1]]},
+  pcriff:{n:'Powerchord-Riff',tip:'Die Form aus zwei Fingern bleibt fest, die Hand rutscht als Ganzes. Zwischen den Akkorden den Druck lösen, damit nichts nachklingt.',bpm:100,key:false,notes:[[[0,1],[0,2],1,'pm'],[[0,1],[0,2],1,'pm'],[[0,1],[5,7],2],[[0,1],[3,5],1],[[0,1],[3,5],1,'pm'],[[1,2],[5,7],2],[[1,2],[3,5],2],[[0,1],[0,2],4]]},
+  triplet:{n:'Triolen-Lick',tip:'Der Zeigefinger liegt quer über hoher E- und H-Saite im 5. Bund, der Ringfinger greift den 8. Bund der H-Saite. Drei Töne pro Schlag.',bpm:75,notes:[...Array(4).fill([[5,5,2/3],[4,8,2/3],[4,5,2/3]]).flat(),[3,7,2,'b'],[3,5,1],[2,7,3,'v']]},
+  dstop:{n:'Doublestop-Lick',tip:'Zwei Saiten gleichzeitig anschlagen. Den letzten Ton mit Vibrato halten.',bpm:90,notes:[[[4,5],[5,5],1],[[4,5],[5,5],1],[[3,4],[7,8],1],[[3,4],[7,8],1],[[3,4],[5,5],1],[[3,4],[5,5],1],[2,7,2,'v']]},
+  octave:{n:'Oktaven-Melodie',tip:'Zeigefinger auf der tiefen Saite, kleiner Finger zwei Saiten höher und zwei Bünde weiter. Die Saite dazwischen dämpft der Zeigefinger.',bpm:90,notes:[[[0,2],[5,7],1],[[0,2],[8,10],1],[[0,2],[10,12],1],[[1,3],[7,9],1],[[1,3],[10,12],2],[[1,3],[7,9],1],[[0,2],[5,7],3,'v']]},
   blue:{n:'Blue-Note-Lick',tip:'Chromatisch D, Eb, E auf der A-Saite: der typische Blues-Klang.',bpm:80,notes:[[1,5,1],[1,6,1],[1,7,1],[2,5,1],[2,7,2],[1,7,1],[1,5,1],[0,5,2]]}
 };
 const scaleCard=id=>{const[k,box]=id.split(':'),sc=SCALES[k];return `<div class="lead" data-scale="${k}" data-view="${box||1}" tabindex="0" role="button"><b>${sc.n}${box?` · Box ${box}`:''}</b><span class="mute" style="grid-column:auto">in A</span>${fretboard(scaleNotes(k,9,box?+box:1),{mini:true})}</div>`};
@@ -638,10 +668,12 @@ function fretboard(notes,{mini=false,names=false}={}){
 }
 
 /* tab: one column per note, technique letter above the column */
+const parts=(st,f)=>Array.isArray(st)?st.map((x,k)=>[x,f[k]]):[[st,f]];
 function tabHtml(notes){
-  const SN=['E','A','D','G','H','e'];
+  const SN=['E','A','D','G','H','e'],LBL={pm:'PM',v:'~'};
   let h=`<span class="tq"></span>`+[5,4,3,2,1,0].map(st=>`<span class="sn">${SN[st]}</span>`).join('');
-  notes.forEach(([st,f,d,t],i)=>{h+=`<span class="tq" id="tc${i}q">${t==='b'?'b':t||''}</span>`+[5,4,3,2,1,0].map(s=>`<span class="str" ${s===st?`id="tc${i}"`:''}>${s===st?`<span class="n">${f}${t==='b'?'↑':''}</span>`:''}</span>`).join('')+(d>1?`<span class="tq"></span>${'<span class="str"></span>'.repeat(6)}`:'')});
+  notes.forEach(([st,f,d,t],i)=>{const on=new Map(parts(st,f));
+    h+=`<span class="tq">${LBL[t]??t??''}</span>`+[5,4,3,2,1,0].map(s=>`<span class="str"${on.has(s)?` data-c="${i}"`:''}>${on.has(s)?`<span class="n">${on.get(s)}${t==='b'?'↑':t==='v'?'~':''}</span>`:''}</span>`).join('')+(d>=2?`<span class="tq"></span>${'<span class="str"></span>'.repeat(6)}`:'')});
   return `<div class="tab" style="grid-template-rows:18px repeat(6,26px)">${h}</div>`;
 }
 
@@ -654,13 +686,13 @@ function openLead(kind,id,view){
   $('lx-view').hidden=kind!=='scale';
   if(kind==='scale')$('lx-view').innerHTML=[1,2,3,4,5].map(b=>`<option value="${b}">Box ${b}</option>`).join('')+'<option value="0">Ganzes Griffbrett</option>',$('lx-view').value=lx.view;
   $('lx-h').textContent=kind==='scale'?SCALES[id].n:RIFFS[id].n;$('lx-tip').textContent=kind==='scale'?SCALES[id].tip:RIFFS[id].tip;
-  $('lx-legend').innerHTML=kind==='scale'?`<span><i style="background:var(--ink)"></i>Grundton</span><span><i style="background:var(--acc)"></i>Skalenton</span>${SCALES[id].blue?'<span><i style="background:#2f6fd6"></i>Blue Note</span>':''}`:'<span>h Hammer-on · p Pull-off · / Slide · b Bending</span>';
+  $('lx-legend').innerHTML=kind==='scale'?`<span><i style="background:var(--ink)"></i>Grundton</span><span><i style="background:var(--acc)"></i>Skalenton</span>${SCALES[id].blue?'<span><i style="background:#2f6fd6"></i>Blue Note</span>':''}`:'<span>h Hammer-on · p Pull-off · / Slide · b Bending · ~ Vibrato · PM Palm Mute</span>';
   $('lx-bpm').textContent=lx.bpm;drawLead();$('lx').showModal();
 }
 function leadNotes(){
   if(lx.kind==='scale')return scaleNotes(lx.id,lx.key,lx.view);
   const r=RIFFS[lx.id],sh=r.key===false?0:((lx.key-9+12)%12>6?(lx.key-9+12)%12-12:(lx.key-9+12)%12);
-  return r.notes.map(([st,f,d,t])=>[st,f+sh,d,t]);
+  return r.notes.map(([st,f,d,t])=>[st,Array.isArray(f)?f.map(x=>x+sh):f+sh,d,t]);
 }
 function drawLead(){
   $('lx-board').innerHTML=lx.kind==='scale'?fretboard(leadNotes(),{names:$('lx-names').checked}):tabHtml(leadNotes());
@@ -670,16 +702,27 @@ function playLead(){
   stopLead();const a=ctx(),e=60/lx.bpm/2;let t=a.currentTime+.15,seq;
   if(lx.kind==='scale'){
     const ns=leadNotes().map((n,i)=>({...n,i})).sort((p,q)=>p.st-q.st||p.f-q.f);
-    seq=[...ns,...ns.slice(0,-1).reverse()].map(n=>({st:n.st,f:n.f,d:1,mark:'fd'+n.i}));
-  }else seq=leadNotes().map(([st,f,d,tq],i)=>({st,f,d,tq,mark:'tc'+i}));
+    seq=[...ns,...ns.slice(0,-1).reverse()].map(n=>({pairs:[[n.st,n.f]],d:1,sel:'#fd'+n.i}));
+  }else seq=leadNotes().map(([st,f,d,tq],i)=>({pairs:parts(st,f),d,tq,sel:`[data-c="${i}"]`}));
   lxPlaying=true;$('lx-play').textContent='■ Stopp';
   seq.forEach(n=>{
-    const at=t,freq=OPEN[n.st]*2**(n.f/12);
-    if(n.tq==='b')bendNote(freq,at,e*n.d);else pluck(freq,at,n.tq?.3:.55);
-    lxTimers.push(setTimeout(()=>{document.querySelectorAll('#lx-board .on,#lx-board .col-on').forEach(x=>x.classList.remove('on','col-on'));const el=$('lx-board').querySelector('#'+n.mark);if(el)el.classList.add(lx.kind==='scale'?'on':'col-on')},(at-a.currentTime)*1000));
+    const at=t;
+    n.pairs.forEach(([st,f],k)=>noteAudio(OPEN[st]*2**(f/12),at+k*.012,e*n.d,n.tq,n.pairs.length>1?.34:.55));
+    lxTimers.push(setTimeout(()=>{document.querySelectorAll('#lx-board .on,#lx-board .col-on').forEach(x=>x.classList.remove('on','col-on'));$('lx-board').querySelectorAll(n.sel).forEach(el=>el.classList.add(lx.kind==='scale'?'on':'col-on'))},(at-a.currentTime)*1000));
     t+=e*n.d;
   });
   lxTimers.push(setTimeout(()=>{document.querySelectorAll('#lx-board .on,#lx-board .col-on').forEach(x=>x.classList.remove('on','col-on'));if($('lx-loop').checked&&lxPlaying)playLead();else stopLead()},(t-a.currentTime+e)*1000));
+}
+/* one plucked note with its technique: legato notes are softer, a palm mute dies after a moment
+   and loses its highs, vibrato wobbles the pitch slightly */
+function noteAudio(freq,at,len,tq,vol){
+  if(tq==='b')return bendNote(freq,at,len);
+  const a=ctx(),s=a.createBufferSource(),g=a.createGain();s.buffer=pluckBuf(freq);
+  g.gain.value=tq==='h'||tq==='p'||tq==='/'?.3:vol;
+  if(tq==='pm'){g.gain.setValueAtTime(vol,at);g.gain.setTargetAtTime(.0001,at+.05,.035);const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;s.connect(lp).connect(g)}
+  else s.connect(g);
+  if(tq==='v'){const o=a.createOscillator(),d=a.createGain();o.frequency.value=5.5;d.gain.value=.012;o.connect(d).connect(s.playbackRate);o.start(at+.15);o.stop(at+len+1.5)}
+  g.connect(a.destination);s.start(at);
 }
 /* a bend is the plucked note pitched up a whole tone over the first fifth of its length */
 function bendNote(freq,at,len){const a=ctx(),s=a.createBufferSource(),g=a.createGain();s.buffer=pluckBuf(freq);g.gain.value=.55;s.playbackRate.setValueAtTime(1,at);s.playbackRate.linearRampToValueAtTime(2**(2/12),at+Math.min(.18,len*.4));s.connect(g).connect(a.destination);s.start(at)}
@@ -807,8 +850,8 @@ const chordName=(c,t=0)=>NAMES_DE[(c.pc+t+120)%12]+c.suf+(c.bass!=null?'/'+NAMES
 
 /* a playable shape: the open chord from the library, else a movable barre shape on the E or A string */
 const SHAPES={
-  E:{'':[[0,2,2,1,0,0],[1,3,4,2,1,1]],m:[[0,2,2,0,0,0],[1,3,4,1,1,1]],'7':[[0,2,0,1,0,0],[1,3,1,2,1,1]],m7:[[0,2,0,0,0,0],[1,3,1,1,1,1]]},
-  A:{'':[[-1,0,2,2,2,0],[0,1,2,3,4,1]],m:[[-1,0,2,2,1,0],[0,1,3,4,2,1]],'7':[[-1,0,2,0,2,0],[0,1,3,1,4,1]],m7:[[-1,0,2,0,1,0],[0,1,3,1,2,1]]}
+  E:{'5':[[0,2,2,-1,-1,-1],[1,3,4,0,0,0]],'':[[0,2,2,1,0,0],[1,3,4,2,1,1]],m:[[0,2,2,0,0,0],[1,3,4,1,1,1]],'7':[[0,2,0,1,0,0],[1,3,1,2,1,1]],m7:[[0,2,0,0,0,0],[1,3,1,1,1,1]]},
+  A:{'5':[[-1,0,2,2,-1,-1],[0,1,3,4,0,0]],'':[[-1,0,2,2,2,0],[0,1,2,3,4,1]],m:[[-1,0,2,2,1,0],[0,1,3,4,2,1]],'7':[[-1,0,2,0,2,0],[0,1,3,1,4,1]],m7:[[-1,0,2,0,1,0],[0,1,3,1,2,1]]}
 };
 function shapeFor(c,t=0){
   const pc=(c.pc+t+120)%12,lib=BY[LOOKUP[pc]+c.suf];
@@ -816,7 +859,7 @@ function shapeFor(c,t=0){
   const suf=SHAPES.E[c.suf]?c.suf:c.suf==='maj7'||c.suf==='6'||c.suf==='add9'||c.suf==='5'?'':c.suf==='m6'||c.suf==='m9'?'m':c.suf.startsWith('7')||c.suf==='9'?'7':null;
   if(suf==null)return null;
   const e=(pc-4+12)%12||12,a=(pc-9+12)%12||12,useE=e<=a,b=useE?e:a,[f,g]=SHAPES[useE?'E':'A'][suf];
-  return {n:NAMES_DE[pc]+c.suf,f:f.map(x=>x<0?-1:x+b),g,barre:{fret:b,from:useE?0:1}};
+  return {n:NAMES_DE[pc]+c.suf,f:f.map(x=>x<0?-1:x+b),g,barre:suf==='5'?null:{fret:b,from:useE?0:1}};
 }
 
 /* chord-over-lyrics: a line made only of chord names sits above the lyric line it belongs to */
@@ -889,7 +932,8 @@ function openSong(id){
   stopSong();
   const s=allSongs().find(x=>x.id===id);if(!s)return;
   songId=id;song=parseSong(s.text);
-  sp={bpm:song.bpm,tr:0,capo:song.capo,...songPrefs[id]};
+  // chord sheets write chords as shapes relative to their capo, so the sounding key starts that far up
+  sp={bpm:song.bpm,tr:song.capo,capo:song.capo,...songPrefs[id]};
   $('sv-title').textContent=song.title;$('sv-meta').textContent=[song.artist,`${song.bpb}/4`].filter(Boolean).join(' · ');
   $('sv-edit').textContent=s.own?'Bearbeiten':'Kopie bearbeiten';
   $('song-list-view').hidden=true;$('song-view').hidden=false;
@@ -997,6 +1041,18 @@ function openEditor(id){
   $('ed-text').value=s?s.text:'';$('ed-del').hidden=!editing;$('ed').showModal();
 }
 $('song-new').onclick=()=>openEditor(null);
+/* a pasted song with chords is saved and opened at once; anything else lands in the editor */
+$('song-clip').onclick=async()=>{
+  let text='';
+  try{text=(await navigator.clipboard.readText()).trim()}catch{}
+  if(!text){openEditor(null);$('ed-text').placeholder='Die Zwischenablage ließ sich nicht lesen. Füge den Song hier ein.';return}
+  if(!parseSong(text).timeline.length){openEditor(null);$('ed-text').value=text;return}
+  const id='s'+Date.now().toString(36);mySongs=[{id,text},...mySongs];LS.set('songs',mySongs);renderSongList();openSong(id);
+};
+/* Bookmarklet for chord pages: reads the song data Ultimate Guitar embeds in its page, else the
+   selection, else the largest preformatted block, and copies it as text this app parses. */
+const BOOKMARKLET=String.raw`javascript:(()=>{let t='',ti=document.title.replace(/\s*(chords|tabs?|ukulele)?\s*(by|@|\|).*$/i,''),ar='',ca=0;try{const d=JSON.parse(document.querySelector('.js-store').dataset.content).store.page.data;t=d.tab_view.wiki_tab.content;ti=d.tab.song_name;ar=d.tab.artist_name;ca=(d.tab_view.meta||{}).capo||0}catch(e){}if(!t){const s=String(getSelection());if(s.trim())t=s;else{let b=null;document.querySelectorAll('pre,code').forEach(p=>{if(!b||p.innerText.length>b.innerText.length)b=p});t=b?b.innerText:''}}if(!t.trim()){alert('Keine Akkorde gefunden. Markiere den Text und tippe nochmal.');return}const out='{title: '+ti.trim()+'}\n'+(ar?'{artist: '+ar+'}\n':'')+(ca?'{capo: '+ca+'}\n':'')+'\n'+t.replace(/\[\/?(ch|tab)\]/g,'');const ok=()=>alert('Kopiert. In Gitarre: Songs, dann Aus Zwischenablage.');navigator.clipboard.writeText(out).then(ok,()=>{const a=document.createElement('textarea');a.value=out;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();ok()})})()`;
+$('ug-copy').onclick=async()=>{try{await navigator.clipboard.writeText(BOOKMARKLET);$('ug-msg').textContent='Kopiert. Jetzt in Safari das Lesezeichen anlegen.'}catch{$('ug-msg').textContent='Kopieren ging nicht. Halte den Finger auf diesen Text und kopiere ihn: '+BOOKMARKLET}};
 $('sv-edit').onclick=()=>{stopSong();openEditor(songId)};
 $('ed-x').onclick=()=>$('ed').close();
 $('ed-save').onclick=()=>{
