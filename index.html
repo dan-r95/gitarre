@@ -33,7 +33,7 @@ nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:re
 nav button{background:none;border-radius:0;min-height:58px;font-size:13px;color:var(--mute);display:grid;place-items:center;gap:0;padding-top:4px}
 nav button svg{width:24px;height:24px}
 nav button[aria-current=page]{color:var(--acc);font-weight:800}
-section[hidden]{display:none}
+[hidden]{display:none!important}
 .hero{background:var(--acc);color:#fff;margin:0 calc(-1*max(16px,env(safe-area-inset-left))) 14px;padding:18px max(16px,env(safe-area-inset-left)) 20px;border-radius:0 0 22px 22px}
 .hero h1{color:#fff}
 .prog{height:10px;background:rgba(255,255,255,.3);border-radius:6px;overflow:hidden;margin-top:10px}
@@ -120,6 +120,24 @@ input[type=range]{width:100%;accent-color:var(--acc);min-height:44px}
 .toggles label{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;background:var(--card);border-radius:12px;padding:0 8px;min-height:40px;white-space:nowrap}
 .toggles input{width:18px;height:18px;accent-color:var(--acc)}
 #ed-text{width:100%;min-height:42vh;font:15px/1.4 ui-monospace,Menlo,monospace;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+
+.lead{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;text-align:left;background:var(--card);border-radius:14px;padding:10px 12px;cursor:pointer;border:2px solid transparent}
+.lead b{font-size:17px}.lead .mute{grid-column:1/-1}
+.lead svg{grid-column:1/-1;width:100%;height:auto}
+.fb{width:100%;height:auto;display:block;color:var(--ink)}
+.fb .dot{fill:var(--acc)}.fb .root{fill:var(--ink)}.fb .blue{fill:#2f6fd6}
+.fb .dot.on,.fb .root.on,.fb .blue.on{fill:var(--ok)}
+.fb text{font:700 11px Archivo,system-ui,sans-serif;fill:#fff;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.fbwrap{overflow-x:auto;margin:8px 0}
+.tab{display:grid;grid-auto-flow:column;grid-template-rows:auto repeat(6,26px);overflow-x:auto;font:600 15px ui-monospace,Menlo,monospace;margin:10px 0;padding-bottom:6px}
+.tab span{display:grid;place-items:center;min-width:34px;position:relative}
+.tab .sn{color:var(--mute);min-width:22px;font-size:13px}
+.tab .str::before{content:'';position:absolute;left:0;right:0;top:50%;border-top:1px solid var(--line);z-index:-1}
+.tab .n{background:var(--bg);padding:0 3px;border-radius:6px}
+.tab .col-on .n{background:var(--acc);color:#fff}
+.tab .tq{font-size:12px;color:var(--acc);font-weight:800;min-height:18px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mute)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:4px}
 @media(prefers-reduced-motion:no-preference){#needle{transition:transform .12s linear}}
 </style>
 </head>
@@ -130,7 +148,7 @@ input[type=range]{width:100%;accent-color:var(--acc);min-height:44px}
 <section id="v-learn">
 <div class="hero">
 <h1>Gitarre lernen</h1>
-<p id="lp-sum">Zehn Schritte von den ersten Griffen bis zum Barré.</p>
+<p id="lp-sum"></p>
 <div class="prog" aria-hidden="true"><i id="lp-bar" style="width:0"></i></div>
 </div>
 <div id="lessons"></div>
@@ -138,8 +156,8 @@ input[type=range]{width:100%;accent-color:var(--acc);min-height:44px}
 
 <!-- AKKORDE -->
 <section id="v-chords" hidden>
-<h1>Akkorde</h1>
-<p class="mute">Tippen zum Vergrößern und Anhören.</p>
+<h1>Griffe</h1>
+<p class="mute">Akkorde, Skalen und Licks. Tippen zum Vergrößern und Anhören.</p>
 <div class="filters" id="filters"></div>
 <div class="diagrams" id="lib"></div>
 </section>
@@ -249,7 +267,7 @@ input[type=range]{width:100%;accent-color:var(--acc);min-height:44px}
 
 <nav aria-label="Bereiche">
 <button data-v="learn" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z"/><path d="M8 7h6M8 11h6"/></svg>Lernen</button>
-<button data-v="chords"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M5 8h14M5 13h14M10 3v18M14 3v18"/></svg>Akkorde</button>
+<button data-v="chords"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M5 8h14M5 13h14M10 3v18M14 3v18"/></svg>Griffe</button>
 <button data-v="songs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>Songs</button>
 <button data-v="practice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>Üben</button>
 <button data-v="tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 20h6l-1.5-16h-3z"/><path d="M12 4l5 9"/></svg>Werkzeuge</button>
@@ -260,6 +278,22 @@ input[type=range]{width:100%;accent-color:var(--acc);min-height:44px}
 <div class="big-cd" id="dlg-dia"></div>
 <p id="dlg-tip" class="mute"></p>
 <div class="row"><button class="btn" id="dlg-strum">Anschlagen</button><button class="btn2" id="dlg-pick">Einzeln zupfen</button></div>
+</dialog>
+
+<dialog id="lx" aria-labelledby="lx-h">
+<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h2 id="lx-h" style="margin:0;flex:1"></h2><button class="btn2" id="lx-x" style="flex:none" aria-label="Schließen">✕</button></div>
+<p id="lx-tip" class="mute"></p>
+<div class="row">
+<select id="lx-key" aria-label="Tonart"></select>
+<select id="lx-view" aria-label="Ansicht"></select>
+</div>
+<div class="fbwrap" id="lx-board"></div>
+<div id="lx-legend" class="legend"></div>
+<div class="row" style="margin-top:10px">
+<button class="btn" id="lx-play">▶ Abspielen</button>
+<div class="stepper" style="flex:1 1 150px"><button id="lx-slow" aria-label="Langsamer">−</button><span>Tempo<b id="lx-bpm">80</b></span><button id="lx-fast" aria-label="Schneller">+</button></div>
+</div>
+<div class="toggles"><label><input type="checkbox" id="lx-loop"> Schleife</label><label><input type="checkbox" id="lx-names"> Tonnamen</label></div>
 </dialog>
 
 <dialog id="ed" aria-labelledby="ed-h">
@@ -316,7 +350,11 @@ const LESSONS=[
  {t:'Die erste Akkordfolge',c:['G','D','Em','C'],x:'G–D–Em–C trägt unzählige Popsongs. Übe sie unter Üben → Akkordfolge, erst mit 8 Schlägen pro Akkord, dann mit 4.',task:'Die Folge zweimal durch ohne anzuhalten bei 70 bpm.',prog:0},
  {t:'Septakkorde',c:['E7','A7','D7','H7'],x:'Septakkorde klingen nach Blues und führen zurück zum Grundakkord. H7 ist der schwierigste, aber er kommt ohne Barré aus.',task:'15 Wechsel H7 ⇄ Em.',pair:['H7','Em']},
  {t:'F ohne Barré: Fmaj7',c:['Fmaj7','C'],x:'Fmaj7 ersetzt F in vielen Liedern und trainiert schon die Fingerposition. Folge zum Üben: Am–Fmaj7–C–G.',task:'20 Wechsel C ⇄ Fmaj7.',pair:['C','Fmaj7']},
- {t:'Das erste Barré: F und Hm',c:['F','Hm'],x:'Erst nur den Zeigefinger flach über alle Saiten legen und jede Saite einzeln prüfen. Druck kommt aus dem Arm, nicht aus dem Daumen. Fünf Minuten am Tag reichen, Schmerzen sind ein Zeichen für zu viel Druck.',task:'10 Wechsel C ⇄ F.',pair:['C','F']}
+ {t:'Das erste Barré: F und Hm',c:['F','Hm'],x:'Erst nur den Zeigefinger flach über alle Saiten legen und jede Saite einzeln prüfen. Druck kommt aus dem Arm, nicht aus dem Daumen. Fünf Minuten am Tag reichen, Schmerzen sind ein Zeichen für zu viel Druck.',task:'10 Wechsel C ⇄ F.',pair:['C','F']},
+ {t:'Moll-Pentatonik: die erste Box',c:[],sc:['minpent'],x:'Fünf Töne, mit denen fast nichts falsch klingt: die Grundlage für Rock-, Blues- und Pop-Soli. Box 1 in a-Moll liegt im 5. Bund. Zeigefinger spielt alles im 5. Bund, Ringfinger den 7., kleiner Finger den 8. Die schwarzen Punkte sind der Grundton A, dort enden gute Phrasen.',task:'Box 1 bei 70 bpm in Achteln hoch und runter, mit Wechselschlag (ab, auf, ab, auf) und ohne Pause am Wendepunkt.'},
+ {t:'Erste Licks',c:[],rf:['first','pull','lowrock'],x:'Ein Lick ist ein kurzer Baustein, den du in Soli immer wieder einsetzt. Lerne jeden zuerst langsam mit Schleife, dann schneller. Spiele die Licks auf dem Grundton zu Ende, dann klingen sie fertig.',task:'Alle drei Licks fünfmal hintereinander sauber bei 80 bpm.'},
+ {t:'Hammer-on, Pull-off, Slide, Bending',c:[],rf:['hammer','slide','bend'],x:'Damit klingen Licks wie gesungen. Hammer-on (h): den zweiten Ton nur mit dem Finger aufschlagen. Pull-off (p): den Finger seitlich abziehen. Slide (/): auf der Saite rutschen, Druck halten. Bending (b): die Saite mit drei Fingern hochschieben, bis sie wie der Ton zwei Bünde höher klingt.',task:'Bending sauber auf Tonhöhe: vergleiche mit dem Ton im 9. Bund der G-Saite.'},
+ {t:'Solo über einen 12-Takt-Blues',c:[],sc:['blues','minpent:2'],rf:['blue'],prog:7,x:'Der Blues in A läuft über A7, D7 und E7 in zwölf Takten. Starte unter Üben die Folge „Blues in A“ mit „Akkord mitspielen“ und spiele dazu Licks aus Box 1. Die blaue Blue Note (Eb) gibt den Blues-Klang, aber nur als Durchgangston. Box 2 erweitert dein Revier nach oben.',task:'Zwölf Takte durchgehend improvisieren: Licks, Pausen, und am Ende auf dem A landen.'}
 ];
 
 const PROGS=[
@@ -326,7 +364,8 @@ const PROGS=[
  {n:'Em – C – G – D',c:['Em','C','G','D']},
  {n:'A – D – E (Blues)',c:['A','A','D','A','E','D','A','E']},
  {n:'D – A – Hm – G',c:['D','A','Hm','G']},
- {n:'Em – Am (Anfänger)',c:['Em','Am']}
+ {n:'Em – Am (Anfänger)',c:['Em','Am']},
+ {n:'Blues in A (12 Takte)',c:['A7','A7','A7','A7','D7','D7','A7','A7','E7','D7','A7','E7']}
 ];
 
 const PATTERNS=[
@@ -402,12 +441,12 @@ $('dlg-pick').onclick=()=>playChord(cur,'pick');
 let done=new Set(LS.get('done',[]));
 function renderLessons(){
   $('lessons').innerHTML=LESSONS.map((l,i)=>`<details class="${done.has(i)?'done':''}" ${i===firstOpen()?'open':''}><summary><span class="num">${done.has(i)?'✓':i+1}</span><b>${l.t}</b><span class="mute">${l.c.join(' ')}</span></summary><div class="body">
-    <p>${l.x}</p>${l.c.length?`<div class="diagrams">${l.c.map(card).join('')}</div>`:''}
+    <p>${l.x}</p>${l.c.length?`<div class="diagrams">${l.c.map(card).join('')}</div>`:''}${(l.sc||[]).length||(l.rf||[]).length?`<div class="diagrams">${(l.sc||[]).map(scaleCard).join('')}${(l.rf||[]).map(riffCard).join('')}</div>`:''}
     <p><b>Ziel:</b> ${l.task}</p>
-    <div class="row">${l.pair?`<button class="btn2" data-pair="${l.pair.join(',')}">Im Trainer üben</button>`:''}${l.prog!=null?`<button class="btn2" data-prog="${l.prog}">Folge üben</button>`:''}${l.tool?`<button class="btn2" data-tool="${l.tool}">Zu den Werkzeugen</button>`:''}
+    <div class="row">${l.pair?`<button class="btn2" data-pair="${l.pair.join(',')}">Im Trainer üben</button>`:''}${l.prog!=null?`<button class="btn2" data-prog="${l.prog}">${l.prog===7?'Blues-Begleitung starten':'Folge üben'}</button>`:''}${l.tool?`<button class="btn2" data-tool="${l.tool}">Zu den Werkzeugen</button>`:''}
     <button class="${done.has(i)?'btn2':'btn'}" data-done="${i}">${done.has(i)?'Noch mal offen':'Geschafft'}</button></div></div></details>`).join('');
   const n=done.size;$('lp-bar').style.width=n/LESSONS.length*100+'%';
-  $('lp-sum').textContent=n===LESSONS.length?'Alle zehn Schritte geschafft. Weiter mit Akkordfolgen und neuen Griffen.':n?`${n} von ${LESSONS.length} Schritten geschafft. Weiter mit Schritt ${firstOpen()+1}.`:'Zehn Schritte von den ersten Griffen bis zum Barré.';
+  $('lp-sum').textContent=n===LESSONS.length?'Alle Schritte geschafft. Weiter mit Songs und eigenen Licks.':n?`${n} von ${LESSONS.length} Schritten geschafft. Weiter mit Schritt ${firstOpen()+1}.`:`${LESSONS.length} Schritte von den ersten Griffen bis zum Solo über einen Blues.`;
 }
 function firstOpen(){for(let i=0;i<LESSONS.length;i++)if(!done.has(i))return i;return -1}
 $('lessons').onclick=e=>{
@@ -418,10 +457,10 @@ $('lessons').onclick=e=>{
 };
 
 /* library */
-const GROUPS=['alle','leicht','Septakkorde','mehr','Barré'];let grp='alle';
+const GROUPS=['alle','leicht','Septakkorde','mehr','Barré','Skalen','Licks'];let grp='alle';
 function renderLib(){
-  $('filters').innerHTML=GROUPS.map(g=>`<button aria-pressed="${g===grp}" data-g="${g}">${g==='alle'?'Alle':g==='mehr'?'Erweitert':g}</button>`).join('');
-  $('lib').innerHTML=CHORDS.filter(c=>grp==='alle'||c.t===grp).map(c=>card(c.n)).join('');
+  $('filters').innerHTML=GROUPS.map(g=>`<button aria-pressed="${g===grp}" data-g="${g}">${g==='alle'?'Akkorde':g==='mehr'?'Erweitert':g}</button>`).join('');
+  $('lib').innerHTML=grp==='Skalen'?Object.keys(SCALES).map(scaleCard).join(''):grp==='Licks'?Object.keys(RIFFS).map(riffCard).join(''):CHORDS.filter(c=>grp==='alle'||c.t===grp).map(c=>card(c.n)).join('');
 }
 $('filters').onclick=e=>{const b=e.target.closest('[data-g]');if(b){grp=b.dataset.g;renderLib()}};
 
@@ -541,6 +580,118 @@ function loop(){
   }
   raf=requestAnimationFrame(loop);
 }
+
+/* LEAD GUITAR: scales on the fretboard and licks in tab.
+   Strings are numbered 0 = low E … 5 = high e; frets count from the nut. */
+const NOTE_DE=['C','C♯','D','E♭','E','F','F♯','G','G♯','A','B','H'];
+const OPEN_PC=[4,9,2,7,11,4];
+const KEYS=['A','H','C','D','E','F','G'].map(n=>({n,pc:{C:0,D:2,E:4,F:5,G:7,A:9,H:11}[n]}));
+const SCALES={
+  minpent:{n:'Moll-Pentatonik',iv:[0,3,5,7,10],boxes:true,tip:'Die wichtigste Skala für Soli. Fünf Boxen decken das ganze Griffbrett ab, Box 1 ist der Anfang.'},
+  majpent:{n:'Dur-Pentatonik',iv:[0,2,4,7,9],boxes:true,tip:'Klingt fröhlicher, für Country, Pop und Dur-Songs. Dieselben Formen wie die Moll-Pentatonik, nur drei Bünde tiefer.'},
+  blues:{n:'Blues-Skala',iv:[0,3,5,6,7,10],boxes:true,blue:6,tip:'Die Moll-Pentatonik mit Blue Note (blau). Die Blue Note nur kurz als Durchgang spielen, nicht darauf stehen bleiben.'}
+};
+/* licks in A minor pentatonic, box 1; d = length in eighths; t = technique into this note */
+const RIFFS={
+  first:{n:'Der erste Blues-Lick',tip:'Von der hohen E-Saite abwärts, Ende auf dem Grundton A.',bpm:80,notes:[[4,8,1],[5,5,1],[4,8,1],[4,5,1],[3,7,1],[3,5,1],[2,7,2]]},
+  pull:{n:'Pull-off-Kaskade',tip:'Pro Saite: anschlagen, dann den Finger abziehen. Nur der erste Ton jeder Saite wird angeschlagen.',bpm:70,notes:[[5,8,1],[5,5,1,'p'],[4,8,1],[4,5,1,'p'],[3,7,1],[3,5,1,'p'],[2,7,2]]},
+  lowrock:{n:'Rock-Riff in E',tip:'Tiefes Riff mit leeren Saiten in e-Moll-Pentatonik. Rechte Handkante leicht auf die Saiten am Steg legen (Palm Mute).',bpm:100,key:false,notes:[[0,0,1],[0,0,1],[0,3,1],[0,0,1],[1,0,1],[1,2,1],[0,3,1],[0,0,1]]},
+  hammer:{n:'Hammer-on-Lick',tip:'Den Ton im 7. Bund nicht anschlagen, nur mit dem Ringfinger aufschlagen.',bpm:80,notes:[[3,5,1],[3,7,1,'h'],[2,7,1],[3,5,1],[3,7,1,'h'],[2,5,1],[2,7,2,'h']]},
+  slide:{n:'Slide-Lick',tip:'Vom 5. in den 7. Bund rutschen, ohne neu anzuschlagen. Druck halten, sonst stirbt der Ton.',bpm:75,notes:[[3,5,1],[3,7,1,'/'],[4,5,2],[3,7,1],[3,5,1],[2,7,2]]},
+  bend:{n:'Bending-Lick',tip:'G-Saite im 7. Bund einen Ganzton hochziehen, bis sie wie der 9. Bund klingt. Ring-, Mittel- und Zeigefinger schieben gemeinsam.',bpm:70,notes:[[3,7,2,'b'],[4,5,1],[4,8,1],[4,5,1],[3,7,1],[3,5,1],[2,7,2]]},
+  blue:{n:'Blue-Note-Lick',tip:'Chromatisch D, Eb, E auf der A-Saite: der typische Blues-Klang.',bpm:80,notes:[[1,5,1],[1,6,1],[1,7,1],[2,5,1],[2,7,2],[1,7,1],[1,5,1],[0,5,2]]}
+};
+const scaleCard=id=>{const[k,box]=id.split(':'),sc=SCALES[k];return `<div class="lead" data-scale="${k}" data-view="${box||1}" tabindex="0" role="button"><b>${sc.n}${box?` · Box ${box}`:''}</b><span class="mute" style="grid-column:auto">in A</span>${fretboard(scaleNotes(k,9,box?+box:1),{mini:true})}</div>`};
+const riffCard=id=>{const r=RIFFS[id];return `<div class="lead" data-riff="${id}" tabindex="0" role="button"><b>${r.n}</b><span class="mute" style="grid-column:auto">${r.notes.length} Töne · ${r.bpm} bpm</span><span class="mute">${r.tip}</span></div>`};
+
+/* notes of a scale: box n (1–5) is a two-notes-per-string shape starting on the n-th scale tone of the low E
+   string; view 0 is the whole neck up to fret 15 */
+function scaleNotes(id,root,view){
+  const sc=SCALES[id],pcs=sc.iv.map(i=>(root+i)%12),core=sc.iv.filter(i=>i!==sc.blue).map(i=>(root+i)%12),out=[];
+  const inScale=(st,f)=>pcs.includes((OPEN_PC[st]+f)%12);
+  if(!view){for(let st=0;st<6;st++)for(let f=0;f<=15;f++)if(inScale(st,f))out.push(note(st,f));return out}
+  const rootMinor=id==='majpent'?(root+9)%12:root;
+  const minorIv=[0,3,5,7,10];
+  let start=((rootMinor+minorIv[view-1])-4+24)%12;if(view>1&&start<((rootMinor-4+12)%12))start+=12;
+  for(let st=0;st<6;st++){
+    let got=0;for(let f=Math.max(0,start-1);got<2&&f<start+6;f++)if(core.includes((OPEN_PC[st]+f)%12)){out.push(note(st,f));got++}
+    if(sc.blue!=null)for(let f=start;f<=start+3;f++)if((OPEN_PC[st]+f)%12===(root+sc.blue)%12)out.push(note(st,f));
+  }
+  if(out.every(n=>n.f>=12))out.forEach(n=>n.f-=12);
+  return out;
+  function note(st,f){const pc=(OPEN_PC[st]+f)%12;return {st,f,pc,root:pc===root,blue:sc.blue!=null&&pc===(root+sc.blue)%12}}
+}
+
+/* horizontal fretboard: high e on top as in tab; dots carry ids so the player can light them */
+function fretboard(notes,{mini=false,names=false}={}){
+  const fs=notes.map(n=>n.f),lo=notes.length&&Math.max(...fs)>5?Math.max(0,Math.min(...fs)-1):0,hi=Math.max(lo+(mini?5:6),...fs)+(mini?0:1);
+  const fw=mini?26:38,L=mini?14:22,T=mini?8:14,sh=mini?12:20,W=L+(hi-lo+1)*fw+6,H=T*2+sh*5+(mini?0:14);
+  const y=st=>T+(5-st)*sh;
+  let g=`<svg class="fb" viewBox="0 0 ${W} ${H}" role="img" aria-label="Griffbrett">`;
+  for(let f=lo;f<=hi;f++){const fx=L+(f-lo)*fw;g+=`<line x1="${fx}" y1="${T}" x2="${fx}" y2="${T+sh*5}" stroke="currentColor" stroke-width="${f===0?4:1}" opacity="${f===0?1:.35}"/>`;
+    if(!mini&&f>lo&&[3,5,7,9,12,15].includes(f))g+=`<text x="${L+(f-lo-.5)*fw}" y="${H-6}" style="fill:var(--mute);font-weight:600">${f}</text>`}
+  for(let st=0;st<6;st++)g+=`<line x1="${L}" y1="${y(st)}" x2="${W-6}" y2="${y(st)}" stroke="currentColor" stroke-width="${1.8-st*.2}" opacity=".7"/>`;
+  notes.forEach((n,i)=>{const cx=n.f===0?L-(mini?7:11):L+(n.f-lo-.5)*fw;
+    g+=`<circle id="fd${i}" class="${n.root?'root':n.blue?'blue':'dot'}" cx="${cx}" cy="${y(n.st)}" r="${mini?4.6:8.5}"/>`;
+    if(names&&!mini)g+=`<text x="${cx}" y="${y(n.st)}">${NOTE_DE[n.pc]}</text>`});
+  return g+'</svg>';
+}
+
+/* tab: one column per note, technique letter above the column */
+function tabHtml(notes){
+  const SN=['E','A','D','G','H','e'];
+  let h=`<span class="tq"></span>`+[5,4,3,2,1,0].map(st=>`<span class="sn">${SN[st]}</span>`).join('');
+  notes.forEach(([st,f,d,t],i)=>{h+=`<span class="tq" id="tc${i}q">${t==='b'?'b':t||''}</span>`+[5,4,3,2,1,0].map(s=>`<span class="str" ${s===st?`id="tc${i}"`:''}>${s===st?`<span class="n">${f}${t==='b'?'↑':''}</span>`:''}</span>`).join('')+(d>1?`<span class="tq"></span>${'<span class="str"></span>'.repeat(6)}`:'')});
+  return `<div class="tab" style="grid-template-rows:18px repeat(6,26px)">${h}</div>`;
+}
+
+/* the dialog plays a scale up and down, or a lick, scheduled on the audio clock */
+let lx=null,lxTimers=[],lxPlaying=false;
+function openLead(kind,id,view){
+  stopLead();lx={kind,id,key:9,view:+view||1,bpm:kind==='riff'?RIFFS[id].bpm:80};
+  const keyed=kind==='scale'||RIFFS[id].key!==false;
+  $('lx-key').innerHTML=KEYS.map(k=>`<option value="${k.pc}">${kind==='scale'?k.n+(SCALES[id]===SCALES.majpent?'-Dur':'-Moll'):'in '+k.n}</option>`).join('');$('lx-key').value=lx.key;$('lx-key').hidden=!keyed;
+  $('lx-view').hidden=kind!=='scale';
+  if(kind==='scale')$('lx-view').innerHTML=[1,2,3,4,5].map(b=>`<option value="${b}">Box ${b}</option>`).join('')+'<option value="0">Ganzes Griffbrett</option>',$('lx-view').value=lx.view;
+  $('lx-h').textContent=kind==='scale'?SCALES[id].n:RIFFS[id].n;$('lx-tip').textContent=kind==='scale'?SCALES[id].tip:RIFFS[id].tip;
+  $('lx-legend').innerHTML=kind==='scale'?`<span><i style="background:var(--ink)"></i>Grundton</span><span><i style="background:var(--acc)"></i>Skalenton</span>${SCALES[id].blue?'<span><i style="background:#2f6fd6"></i>Blue Note</span>':''}`:'<span>h Hammer-on · p Pull-off · / Slide · b Bending</span>';
+  $('lx-bpm').textContent=lx.bpm;drawLead();$('lx').showModal();
+}
+function leadNotes(){
+  if(lx.kind==='scale')return scaleNotes(lx.id,lx.key,lx.view);
+  const r=RIFFS[lx.id],sh=r.key===false?0:((lx.key-9+12)%12>6?(lx.key-9+12)%12-12:(lx.key-9+12)%12);
+  return r.notes.map(([st,f,d,t])=>[st,f+sh,d,t]);
+}
+function drawLead(){
+  $('lx-board').innerHTML=lx.kind==='scale'?fretboard(leadNotes(),{names:$('lx-names').checked}):tabHtml(leadNotes());
+  $('lx-names').parentElement.hidden=lx.kind!=='scale';
+}
+function playLead(){
+  stopLead();const a=ctx(),e=60/lx.bpm/2;let t=a.currentTime+.15,seq;
+  if(lx.kind==='scale'){
+    const ns=leadNotes().map((n,i)=>({...n,i})).sort((p,q)=>p.st-q.st||p.f-q.f);
+    seq=[...ns,...ns.slice(0,-1).reverse()].map(n=>({st:n.st,f:n.f,d:1,mark:'fd'+n.i}));
+  }else seq=leadNotes().map(([st,f,d,tq],i)=>({st,f,d,tq,mark:'tc'+i}));
+  lxPlaying=true;$('lx-play').textContent='■ Stopp';
+  seq.forEach(n=>{
+    const at=t,freq=OPEN[n.st]*2**(n.f/12);
+    if(n.tq==='b')bendNote(freq,at,e*n.d);else pluck(freq,at,n.tq?.3:.55);
+    lxTimers.push(setTimeout(()=>{document.querySelectorAll('#lx-board .on,#lx-board .col-on').forEach(x=>x.classList.remove('on','col-on'));const el=$('lx-board').querySelector('#'+n.mark);if(el)el.classList.add(lx.kind==='scale'?'on':'col-on')},(at-a.currentTime)*1000));
+    t+=e*n.d;
+  });
+  lxTimers.push(setTimeout(()=>{document.querySelectorAll('#lx-board .on,#lx-board .col-on').forEach(x=>x.classList.remove('on','col-on'));if($('lx-loop').checked&&lxPlaying)playLead();else stopLead()},(t-a.currentTime+e)*1000));
+}
+/* a bend is the plucked note pitched up a whole tone over the first fifth of its length */
+function bendNote(freq,at,len){const a=ctx(),s=a.createBufferSource(),g=a.createGain();s.buffer=pluckBuf(freq);g.gain.value=.55;s.playbackRate.setValueAtTime(1,at);s.playbackRate.linearRampToValueAtTime(2**(2/12),at+Math.min(.18,len*.4));s.connect(g).connect(a.destination);s.start(at)}
+function stopLead(){lxTimers.forEach(clearTimeout);lxTimers=[];lxPlaying=false;if($('lx-play'))$('lx-play').textContent='▶ Abspielen'}
+$('lx-play').onclick=()=>lxPlaying?stopLead():playLead();
+$('lx-x').onclick=()=>$('lx').close();$('lx').addEventListener('close',stopLead);
+$('lx-key').onchange=e=>{lx.key=+e.target.value;stopLead();drawLead()};
+$('lx-view').onchange=e=>{lx.view=+e.target.value;stopLead();drawLead()};
+$('lx-names').onchange=drawLead;
+$('lx-slow').onclick=()=>{lx.bpm=Math.max(40,lx.bpm-5);$('lx-bpm').textContent=lx.bpm};
+$('lx-fast').onclick=()=>{lx.bpm=Math.min(200,lx.bpm+5);$('lx-bpm').textContent=lx.bpm};
+document.addEventListener('click',e=>{const s=e.target.closest('[data-scale]'),r=e.target.closest('[data-riff]');if(s)openLead('scale',s.dataset.scale,s.dataset.view);else if(r)openLead('riff',r.dataset.riff)});
 
 /* SONGS
    A song is text in a ChordPro dialect: [Am] marks a chord above the following syllable,
