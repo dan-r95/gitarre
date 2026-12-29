@@ -1,6 +1,6 @@
 // Network first, so a new version shows up as soon as the phone is online;
 // the cached copy keeps the app working offline.
-const CACHE = 'gitarre-v5';
+const CACHE = 'gitarre-v6';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
